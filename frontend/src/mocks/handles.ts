@@ -33,7 +33,7 @@ export const handlers = [
         const token = `${String(crypto.randomUUID())}.${btoa(JSON.stringify(user))}`;
 
         return HttpResponse.json(
-            {
+            {   message: "Login realizado com sucesso!",
                 id: user.id,
                 name: user.name,
                 email: user.email
@@ -65,11 +65,13 @@ export const handlers = [
         return HttpResponse.json(payload);
     }),
 
-    http.post("/api/auth/logout", ()=>{
-        return new HttpResponse(
-            {message: "Logout realizado com sucesso!"},
+    http.post("/api/auth/logout", async ()=>{
+        return HttpResponse.json(
             {
-                status:204,
+                message: "Logout realizado com sucesso!",
+            },
+            {
+                status:200,
                 headers: {
                     "Set-Cookie": "token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0"
                 }

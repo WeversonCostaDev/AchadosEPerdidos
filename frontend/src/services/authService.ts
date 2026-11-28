@@ -1,8 +1,13 @@
+
 import type {IUser} from "../contexts/AuthContext";
 import type { Credentials } from "../contexts/AuthContext";
 
+interface IServiceResponse<T> {
+    message: string;
+    data: T;
+}
 
-export async function login(credentials:Credentials): Promise<IUser>{
+export async function login(credentials:Credentials): Promise<IServiceResponse<IUser>>{
 
     const response = await fetch ("/api/auth/login", {
        "method": "POST",
@@ -13,10 +18,16 @@ export async function login(credentials:Credentials): Promise<IUser>{
        body: JSON.stringify(credentials)
     }); 
 
-    if(!response.ok)
-        throw new Error("Falha ao realizar login");
+    const data = await response.json();
 
-    return await response.json();
+    if(!response.ok)
+        throw new Error( data.message || "Falha ao realizar login");
+
+    const serviceResponse:IServiceResponse<IUser> = {
+        message: data.message,
+        data: data,
+    }
+    return serviceResponse;
 }
 
 export async function getCurrentUser():Promise<IUser | null>{
@@ -36,17 +47,24 @@ export async function getCurrentUser():Promise<IUser | null>{
     return user;
 }
 
-export async function logout(): Promise<void>{
-    const reponse = await fetch("/api/auth/logout", {
+export async function logout(): Promise<IServiceResponse<null>>{
+    const response = await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
     });
 
-    if(!reponse.ok) throw new Error("Erro ao tentar deslogar!");
+    const data = await response.json();
 
+    if(!response.ok) throw new Error( data.message ||"Erro ao tentar deslogar!");
+    
+    const serviceResponse: IServiceResponse<null> = {
+        message: data.message,
+        data: null,
+    }    
+    return serviceResponse;
 }
 
-export async function register(credentials:Credentials){
+export async function register(credentials:Credentials): Promise<IServiceResponse<IUser>>{
     const response = await fetch("/api/auth/register",{
         method: "POST",
         headers: {
@@ -57,9 +75,16 @@ export async function register(credentials:Credentials){
     }
     );
 
+    const data = await response.json();
+
     if (!response.ok) {
-        throw new Error("Erro ao realizar cadastro.");
+        throw new Error(data.message || "Erro ao realizar cadastro.");
     }
     
-    return response.json();
+    const serviceResponse: IServiceResponse<IUser> = {
+        message: data.message,
+        data: data.user,
+    }
+    
+    return serviceResponse;
 }

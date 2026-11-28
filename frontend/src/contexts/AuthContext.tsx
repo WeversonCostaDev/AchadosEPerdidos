@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from "react";
 import { getCurrentUser } from "../services/authService";
 import {login, logout} from "../services/authService";
+import { toast } from "sonner";
 
 export interface IUser {
     id: string;
@@ -46,13 +47,28 @@ export function AuthProvider({children}: IAuthProviderProps){
 }, []);
 
     const onLogin = async (credentials: Credentials) =>{
-        const response = await login(credentials);
-        setLogged(response);
-        console.log(logged);
+        try{
+            const response = await login(credentials);
+            setLogged(response.data);
+            console.log(logged);
+            toast.success(response.message);
+        }
+        catch(error){
+            if(error instanceof Error)
+                toast.error(error.message);
+        }
     }
     const onLogout = async ()=>{
-        await logout();
-        setLogged(null);
+        try
+        {
+            const response= await logout();
+            setLogged(null);
+            toast.success(response.message);
+        }
+        catch(error){
+            if(error instanceof Error)
+                toast.error(error.message);
+        }
     }
 
     return(
