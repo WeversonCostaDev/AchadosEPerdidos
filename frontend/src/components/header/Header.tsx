@@ -5,7 +5,6 @@ import imagemLogo from "../../assets/logo.png";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import UserMenu from "../userMenu/UserMenu";
-
 import "./Header.css";
 
 function Header(){

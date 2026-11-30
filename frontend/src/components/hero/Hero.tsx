@@ -1,14 +1,24 @@
 import "./Hero.css";
-import image from "..//../assets/banner-2.jpg";
 
-function Hero(){
+interface IHeroProps{
+    desktopImage: string;
+    altDesktop?: string;
+    mobileImage: string;
+}
+
+function Hero({desktopImage, altDesktop, mobileImage}: IHeroProps){
     return(
         <section className="hero">
-            <img
-                className="hero-image"
-                src={image}
-                alt=""
-            />
+            <picture>
+                <source 
+                    media="(max-width: 768px)"
+                    srcSet={mobileImage}
+                    
+                />
+
+                <img className="hero-image" src={desktopImage} alt={altDesktop} />
+
+            </picture>
         </section>
     );
 }

@@ -3,13 +3,14 @@
     align-items: center;
     width: 100%;
     max-width: 500px;
-    height: 44px;
+    height: 55px;
 
     background-color: #f1f5f9;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     overflow: hidden;
 }
+
 
 .search-bar label {
     flex: 1;

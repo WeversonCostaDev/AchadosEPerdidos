@@ -2,7 +2,7 @@
 import type {IUser} from "../contexts/AuthContext";
 import type { Credentials } from "../contexts/AuthContext";
 
-interface IServiceResponse<T> {
+export interface IServiceResponse<T> {
     message: string;
     data: T;
 }

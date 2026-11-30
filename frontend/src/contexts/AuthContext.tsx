@@ -6,7 +6,10 @@ import { toast } from "sonner";
 export interface IUser {
     id: string;
     name: string;
+    lastName: string,
     email: string;
+    phone: string,
+    
 }
 
 export type Credentials = {

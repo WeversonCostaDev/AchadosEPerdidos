@@ -1,45 +1,71 @@
+
 .header {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    width: 100%;
+    position: relative;
+    z-index: 10;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
 }
 
-/* Faixa superior de notificações */
+/* Faixa de notificações */
 .header-notifications {
     width: 100%;
     min-height: 60px;
     background-color: #DBEAFE;
 }
 
-/* Área principal do Header */
+/* Conteúdo principal */
 .header-content {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(250px, 600px) auto;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 5px 10px;
+    gap: 32px;
+
     width: 100%;
+    padding: 12px 5%;
 }
 
+/* Área de autenticação */
 .header-actions {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    justify-content: flex-end;
 }
 
-/* Responsividade */
-@media (max-width: 600px) {
+/* Tablets */
+@media (max-width: 900px) {
     .header-content {
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 12px;
+        grid-template-columns: 1fr auto;
+        gap: 16px 24px;
+        padding: 12px 24px;
+    }
+
+    .header-content > :nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+    }
+}
+
+/* Celulares */
+@media (max-width: 480px) {
+    .header-notifications {
+        min-height: 45px;
+    }
+
+    .header-content {
+        padding: 12px 16px;
+        gap: 16px 12px;
     }
 
     .header-actions {
-        margin-left: auto;
+        justify-content: flex-end;
     }
 
     .header-content > :nth-child(2) {
         width: 100%;
-        order: 3;
     }
 }
