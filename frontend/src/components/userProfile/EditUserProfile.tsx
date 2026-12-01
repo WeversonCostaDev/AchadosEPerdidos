@@ -62,22 +62,22 @@ function EditUserProfile({onBack}: IEditUserProfile){
 
             <div className="form-group">
                 <label htmlFor="name">Nome</label>
-                <input id="name" name="name" type="text" placeholder="Seu nome" value={context.logged.name} />
+                <input id="name" name="name" type="text" placeholder="Seu nome" defaultValue={context.logged.name} />
             </div>
 
             <div className="form-group">
                 <label htmlFor="lastName">Sobrenome</label>
-                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" value={context.logged.lastName}/>
+                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" defaultValue={context.logged.lastName}/>
             </div>
 
             <div className="form-group">
                 <label htmlFor="email">Email</label>
-                <input id="email" name="email" type="email" placeholder="seu@email.com" value={context.logged.email}/>
+                <input id="email" name="email" type="email" placeholder="seu@email.com" defaultValue={context.logged.email}/>
             </div>
 
             <div className="form-group">
                 <label htmlFor="phone">Telefone</label>
-                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" value={context.logged.phone}/>
+                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" defaultValue={context.logged.phone}/>
             </div>
 
             <button type="submit">Salvar alterações</button>
