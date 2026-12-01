@@ -34,8 +34,9 @@ function EditUserProfile(){
         try{
             const response = await UserUpdate(userLogged.id, user);
             console.log("Resposta do serviço:", response);
-            toast.success(response.message);
-
+            toast.success(response.message)
+            if(!context.logged) return;
+            context.setUser(response.data);
         }
         catch(error){
             if(error instanceof Error){

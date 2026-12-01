@@ -19,6 +19,7 @@ export type Credentials = {
 
 interface IAuthContext{
     logged: IUser | null;
+    setUser: (user: IUser) => void;
     onLogin: (credentials: Credentials)=>Promise<void>;
     onLogout: ()=> void;
 }
@@ -32,7 +33,11 @@ interface IAuthProviderProps{
 
 export function AuthProvider({children}: IAuthProviderProps){
     const [logged, setLogged] = useState<IUser | null>(null);
-   
+    const [loading, setLoading] = useState<boolean>(true); 
+    
+    const setUser = (user: IUser) => {
+        setLogged(user);
+    }
     
     useEffect(() => {
         async function verifyUser() {
@@ -43,6 +48,9 @@ export function AuthProvider({children}: IAuthProviderProps){
             catch (error) {
                 console.error("Erro ao verificar autenticação:", error);
                 setLogged(null);
+            }
+            finally{
+                setLoading(false);
             }
         }
 
@@ -74,8 +82,12 @@ export function AuthProvider({children}: IAuthProviderProps){
         }
     }
 
+    if(loading){
+        return(<p>Carregando...</p>);
+    }
+
     return(
-        <AuthContext.Provider value={{logged, onLogin, onLogout}}>
+        <AuthContext.Provider value={{logged, setUser, onLogin, onLogout}}>
             {children}
         </AuthContext.Provider>
     );

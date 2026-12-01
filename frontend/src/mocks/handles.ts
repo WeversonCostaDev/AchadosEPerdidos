@@ -128,7 +128,7 @@ export const handlers = [
         userData.lastName ? user.lastName = userData.lastName : null;
         userData.phone ? user.phone = userData.phone : null;
 
-        const userUpdated: Partial<IUser> = {
+        const userUpdated = {
             id: user.id,
             name: user.name,
             lastName: user.lastName,

@@ -9,7 +9,7 @@ export type IUser = {
 }
 
 
-export async function UserUpdate(id: string, data: Partial<IUser>): Promise<IServiceResponse<Partial<IUser>>>{
+export async function UserUpdate(id: string, data: Partial<IUser>): Promise<IServiceResponse<IUser>>{
 
     const response = await fetch(`/api/users/${id}`, {
         method: "PATCH",
