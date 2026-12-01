@@ -2,9 +2,15 @@ import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import type { IUser } from "../../services/userService";
 import { UserUpdate } from "../../services/userService";
+import "./EditUserProfile.css";
 import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
 
-function EditUserProfile(){
+interface IEditUserProfile{
+    onBack: () => void;
+}
+
+function EditUserProfile({onBack}: IEditUserProfile){
 
     const context = useContext(AuthContext);
     if(!context) throw new Error("EditUserProfile precisa estar dentro de um AuthContext!");
@@ -46,22 +52,35 @@ function EditUserProfile(){
         
     };
 
-
     return(
-        <form onSubmit={handleEdit}>
-            <label htmlFor="name">Nome</label>
-            <input id="name" name="name" type="text"/>
+        <form className="edit-user-profile" onSubmit={handleEdit}>
+            <button type="button" className="back-button" onClick={onBack}>
+                <ArrowLeft size={16} />
+                Voltar
+            </button>
+            <h2>Editar perfil</h2>
 
-            <label htmlFor="lastName">Sobrenome</label>
-            <input id="lastName" name="lastName" type="text"/>
+            <div className="form-group">
+                <label htmlFor="name">Nome</label>
+                <input id="name" name="name" type="text" placeholder="Seu nome" value={context.logged.name} />
+            </div>
 
-            <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="text"/>
+            <div className="form-group">
+                <label htmlFor="lastName">Sobrenome</label>
+                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" value={context.logged.lastName}/>
+            </div>
 
-            <label htmlFor="phone">Telefone</label>
-            <input id="phone" name="phone" type="tel"/>
-            
-            <button type="submit">Salvar</button>
+            <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="seu@email.com" value={context.logged.email}/>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="phone">Telefone</label>
+                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" value={context.logged.phone}/>
+            </div>
+
+            <button type="submit">Salvar alterações</button>
         </form>
     );
 }

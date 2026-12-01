@@ -26,3 +26,20 @@ export async function UserUpdate(id: string, data: Partial<IUser>): Promise<ISer
         data: result.user,
     } 
 }
+export async function getUserById(id: string):Promise<IServiceResponse<null>> {
+    const response = await fetch(`/api/users/getById${id}`,{
+        method: "GET",
+        headers: 
+        {
+            "Content-Type": "application/json"
+        }
+    })
+
+    const data = await response.json();
+
+    const result: IServiceResponse<null> = {
+        message: data.message,
+        data: null,
+    }
+    return result;
+}

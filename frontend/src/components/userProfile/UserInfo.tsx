@@ -1,4 +1,4 @@
-import "./UserProfile.css";
+import "./UserInfo.css";
 
 interface IUserProfileProps{
     name: string;
@@ -7,7 +7,7 @@ interface IUserProfileProps{
     phone: string;
     onEdit?: () => void;
 }
-function UserProfile({name, lastName, email, phone, onEdit}: IUserProfileProps){
+function UserInfo({name, lastName, email, phone, onEdit}: IUserProfileProps){
     return(
         <section className="user-profile">
             <div>
@@ -26,9 +26,9 @@ function UserProfile({name, lastName, email, phone, onEdit}: IUserProfileProps){
                 <h4>Phone</h4>
                 <span>{phone}</span>
             </div>
-            <button>Editar</button>
+            <button onClick={onEdit}>Editar</button>
         </section>
     );
 }
 
-export default UserProfile;
+export default UserInfo;

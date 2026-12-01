@@ -33,12 +33,17 @@ export const handlers = [
         }
 
         const token = `${String(crypto.randomUUID())}.${btoa(JSON.stringify(user))}`;
+        const data = {
+            id: user.id,
+            name: user.name,
+            lastName: user.lastName,
+            email: user.email,
+            phone: user.phone,
+        }
 
         return HttpResponse.json(
             {   message: "Login realizado com sucesso!",
-                id: user.id,
-                name: user.name,
-                email: user.email
+                data: data,
             },
             {
                 status: 200,
@@ -143,5 +148,23 @@ export const handlers = [
             },
             {status: 200},
         );
-    })
+    }),
+    http.get("/api/users/:id", async(httpcontext) => {
+        const id = httpcontext.params.id;
+        const user = users.find(u => u.id === id);
+
+        if(!user){
+            HttpResponse.json(
+                {message: "Usuário não encontrado!"},
+                {status: 404}
+            );
+        }
+        return HttpResponse.json(
+            {
+                message: "Usuário encontrado!",
+                user: user
+            },
+            {status: 200}
+        );
+    }),
 ];

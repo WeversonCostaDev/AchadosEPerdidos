@@ -26,14 +26,13 @@ interface IAuthContext{
 
 export const AuthContext = createContext<IAuthContext | null>(null);
 
-
 interface IAuthProviderProps{
     children: React.ReactNode;
 }
 
 export function AuthProvider({children}: IAuthProviderProps){
     const [logged, setLogged] = useState<IUser | null>(null);
-    const [loading, setLoading] = useState<boolean>(true); 
+    const [loading, setLoading] = useState<boolean>(true);
     
     const setUser = (user: IUser) => {
         setLogged(user);

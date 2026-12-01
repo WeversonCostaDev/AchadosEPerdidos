@@ -1,12 +1,13 @@
+
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .login-form-title {
-    margin: 0 0 8px;
-    color: #173B67;
+    margin: 0 0 var(--spacing-sm);
+    color: var(--color-secondary);
     font-size: 18px;
 }
 
@@ -14,44 +15,47 @@
     width: 100%;
     padding: 12px;
 
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     outline: none;
 
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: 14px;
 }
 
 .login-input:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 2px #DBEAFE;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-shadow);
 }
 
 .login-submit {
     width: 100%;
     padding: 12px;
 
-    border: none;
-    border-radius: 8px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
 
-    background-color: #2563EB;
-    color: #FFFFFF;
+    background-color: var(--color-primary);
+    color: var(--color-surface);
 
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
 
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 .login-submit:hover {
-    background-color: #173B67;
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
 }
 
 .login-register-text {
     margin: 4px 0 0;
-    color: #64748B;
+    color: var(--color-text-secondary);
     font-size: 13px;
     text-align: center;
 }
@@ -63,7 +67,7 @@
     border: none;
     background: none;
 
-    color: #2563EB;
+    color: var(--color-primary);
     font-family: inherit;
     font-size: inherit;
     font-weight: 600;
@@ -75,7 +79,7 @@
     text-decoration: underline;
 }
 
-/*===================*/
+/* Ações de login */
 
 .login-actions {
     display: flex;
@@ -86,7 +90,7 @@
     flex: 1;
     padding: 12px;
 
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -96,23 +100,12 @@
 }
 
 .login-back {
-    border: 1px solid #CBD5E1;
-    background-color: #FFFFFF;
-    color: #64748B;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
 }
 
 .login-back:hover {
-    background-color: #F1F5F9;
-    border-color: #94A3B8;
-}
-
-.login-submit {
-    border: 1px solid #2563EB;
-    background-color: #2563EB;
-    color: #FFFFFF;
-}
-
-.login-submit:hover {
-    background-color: #173B67;
-    border-color: #173B67;
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-text-muted);
 }

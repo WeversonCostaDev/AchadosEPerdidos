@@ -25,7 +25,7 @@ export async function login(credentials:Credentials): Promise<IServiceResponse<I
 
     const serviceResponse:IServiceResponse<IUser> = {
         message: data.message,
-        data: data,
+        data: data.data,
     }
     return serviceResponse;
 }

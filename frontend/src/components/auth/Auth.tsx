@@ -2,6 +2,7 @@ import { useState } from "react";
 import Login from "../login/Login";
 import Register from "../register/Register";
 import Dropdown from "../dropdown/Dropdown";
+import "./Auth.css"
 
 interface IAuthProps{
     dropdownName: string;

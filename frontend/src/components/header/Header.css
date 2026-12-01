@@ -5,21 +5,21 @@
     flex-direction: column;
     position: relative;
     z-index: 10;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+    margin-bottom: var(--spacing-md);
+    box-shadow: var(--shadow-sm);
 }
 
 /* Faixa de notificações */
 .header-notifications {
     width: 100%;
     min-height: 60px;
-    background-color: #DBEAFE;
+    background-color: var(--color-surface-hover);
 }
 
 /* Conteúdo principal */
 .header-content {
     display: grid;
-    grid-template-columns: auto minmax(250px, 600px) auto;
+    grid-template-columns: auto minmax(250px, 600px) 220px;
     justify-content: space-between;
     align-items: center;
     gap: 32px;
