@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   senha_hash     VARCHAR(255) NOT NULL,
   avatar_url     VARCHAR(255) NULL,
   perfil         ENUM('comum', 'admin')      NOT NULL DEFAULT 'comum',
-  status         ENUM('ativo', 'desativado')  NOT NULL DEFAULT 'ativo',
+  status         ENUM('ativo', 'bloqueado')  NOT NULL DEFAULT 'ativo',
   criado_em      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   atualizado_em  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

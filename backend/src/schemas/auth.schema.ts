@@ -23,3 +23,11 @@ export const cadastroSchema = z.object({
 }, "Envie os dados do cadastro em formato JSON.");
 
 export type CadastroInput = z.infer<typeof cadastroSchema>;
+
+// No login NÃO aplicamos as regras de complexidade da senha: só exigimos que venha preenchida.
+export const loginSchema = z.object({
+    email: z.string("E-mail é obrigatório.").trim().toLowerCase().min(1, "E-mail é obrigatório."),
+    senha: z.string("Senha é obrigatória.").min(1, "Senha é obrigatória."),
+}, "Envie os dados de login em formato JSON.");
+
+export type LoginInput = z.infer<typeof loginSchema>;
