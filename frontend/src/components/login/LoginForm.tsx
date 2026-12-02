@@ -1,7 +1,7 @@
 import "./LoginForm.css";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
-import type { credentials } from "../../contexts/AuthContext";
+import type { Credentials } from "../../contexts/AuthContext";
 
 interface ILoginFormProps{
     onBack: () => void;
@@ -24,7 +24,7 @@ function LoginForm({ onRegister, onBack, handleEmail, email, handlePassword, pas
 
         const email: string = String(data.get("email"));
         const password: string = String(data.get("password"));
-        const credentials: credentials = {
+        const credentials: Credentials = {
             email, password
         };
         context.onLogin(credentials);

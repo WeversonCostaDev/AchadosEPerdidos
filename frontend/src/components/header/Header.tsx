@@ -5,7 +5,6 @@ import imagemLogo from "../../assets/logo.png";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import UserMenu from "../userMenu/UserMenu";
-
 import "./Header.css";
 
 function Header(){
@@ -23,27 +22,34 @@ function Header(){
 
     return(
         <header className="header">
-            <Logo
-                src={imagemLogo}
-                alt="logo do site"
-            />
-            
-            <SearchBar
-                placeholder="O que você quer pesquisar?"
-            />
 
-            <div className="header-actions">
+            <div className="header-notifications">
+                {/* Área reservada para notificações */}
+            </div>
 
-                {context.logged ?
-                    
-                    <UserMenu
-                        userName={context.logged.name}
-                    />
-                :
-                    <Auth
-                        dropdownName="Entrar ou Cadastrar"
-                    />
-                 }
+            <div className="header-content">
+                <Logo
+                    src={imagemLogo}
+                    alt="logo do site"
+                />
+                
+                <SearchBar
+                    placeholder="O que você quer pesquisar?"
+                />
+
+                <div className="header-actions">
+
+                    {context.logged ?
+                        
+                        <UserMenu
+                            userName={context.logged.name}
+                        />
+                    :
+                        <Auth
+                            dropdownName="Entrar ou Cadastrar"
+                        />
+                    }
+                </div>
             </div>
         </header>
     );

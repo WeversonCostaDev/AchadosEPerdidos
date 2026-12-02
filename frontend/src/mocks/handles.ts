@@ -1,11 +1,13 @@
 import {http, HttpResponse} from "msw";
 
-const users = [{id: "1", name: "joao", email: "joao@gmail.com", password: "123"}];
+const users: Array<IUser> = [{id: "1", name: "zezim", lastName: "zuza", email: "zezim@gmail.com", password: "123", phone: null}];
 
-type User = {
+type IUser = {
     id: string,
     name: string,
+    lastName: string,
     email: string,
+    phone?: string | null,
     password: string,
 }
 
@@ -31,12 +33,17 @@ export const handlers = [
         }
 
         const token = `${String(crypto.randomUUID())}.${btoa(JSON.stringify(user))}`;
+        const data = {
+            id: user.id,
+            name: user.name,
+            lastName: user.lastName,
+            email: user.email,
+            phone: user.phone,
+        }
 
         return HttpResponse.json(
-            {
-                id: user.id,
-                name: user.name,
-                email: user.email
+            {   message: "Login realizado com sucesso!",
+                data: data,
             },
             {
                 status: 200,
@@ -65,11 +72,13 @@ export const handlers = [
         return HttpResponse.json(payload);
     }),
 
-    http.post("/api/auth/logout", ()=>{
-        return new HttpResponse(
-            {message: "Logout realizado com sucesso!"},
+    http.post("/api/auth/logout", async ()=>{
+        return HttpResponse.json(
             {
-                status:204,
+                message: "Logout realizado com sucesso!",
+            },
+            {
+                status:200,
                 headers: {
                     "Set-Cookie": "token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0"
                 }
@@ -88,9 +97,10 @@ export const handlers = [
         );
         }
 
-        const user: User = {
+        const user: IUser = {
             id: Date.now().toString(),
             name: "UserName",
+            lastName: "UserLastName",
             email: email,
             password: password,
         }
@@ -104,5 +114,57 @@ export const handlers = [
         {
             status: 201
         });
-    })
+    }),
+    http.patch("/api/users/:id", async(httpcontext)=> {
+        const id = httpcontext.params.id;
+        const userData = await httpcontext.request.json() as Partial<IUser>;
+
+        const user = users.find(u => u.id === id) as IUser;
+
+        if(!user){
+            return HttpResponse.json(
+                {message: "Usuário não encontrado!"},
+                {status: 404}
+            );
+        }
+
+        userData.name ? user.name = userData.name : null;
+        userData.email ? user.email = userData.email : null;
+        userData.lastName ? user.lastName = userData.lastName : null;
+        userData.phone ? user.phone = userData.phone : null;
+
+        const userUpdated = {
+            id: user.id,
+            name: user.name,
+            lastName: user.lastName,
+            email: user.email,
+            phone: user.phone,
+        }
+
+        return HttpResponse.json(
+            {
+                message: "Usuário atualizado com sucesso!",
+                user: userUpdated
+            },
+            {status: 200},
+        );
+    }),
+    http.get("/api/users/:id", async(httpcontext) => {
+        const id = httpcontext.params.id;
+        const user = users.find(u => u.id === id);
+
+        if(!user){
+            HttpResponse.json(
+                {message: "Usuário não encontrado!"},
+                {status: 404}
+            );
+        }
+        return HttpResponse.json(
+            {
+                message: "Usuário encontrado!",
+                user: user
+            },
+            {status: 200}
+        );
+    }),
 ];

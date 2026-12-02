@@ -4,6 +4,7 @@ import PasswordStep from "./steps/PasswordStep";
 import {register} from "../../services/authService";
 
 import "./Register.css";
+import { toast } from "sonner";
 
 interface IRegisterProps{
     onLogin: () => void;
@@ -13,14 +14,19 @@ function Register({onLogin}: IRegisterProps){
     const [step, setStep]= useState(1);
     const [email, setEmail] = useState("");
 
-    const createAccount =(password: string):void=>{
+    const createAccount = async (password: string):Promise<void>=>{
         try{
-            const response = register({email, password});
+            const response = await register({email, password});
             console.log(response);
+            toast.success(response.message);
             onLogin();
         }
         catch(error){
-            console.log(`Erro ao realizar cadastro: ${error}`);
+            if(error instanceof Error)
+            {
+                console.log(`Erro ao realizar cadastro: ${error}`);
+                toast.error(error.message);
+            }
         }
         
     }

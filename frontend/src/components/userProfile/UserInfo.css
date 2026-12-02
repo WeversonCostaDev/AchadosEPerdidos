@@ -1,0 +1,72 @@
+
+.user-profile {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+
+    width: 100%;
+    max-width: 650px;
+    padding: var(--spacing-lg);
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.user-profile > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.user-profile h4 {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.user-profile span {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.user-profile button {
+    grid-column: 2;
+    justify-self: end;
+
+    padding: 10px 20px;
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+.user-profile button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+@media (max-width: 480px) {
+    .user-profile {
+        grid-template-columns: 1fr;
+        padding: var(--spacing-md);
+        gap: var(--spacing-md);
+    }
+
+    .user-profile button {
+        grid-column: 1;
+        justify-self: stretch;
+    }
+}

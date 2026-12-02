@@ -1,7 +1,8 @@
+
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .login-option {
@@ -12,11 +13,11 @@
     font-size: 14px;
     font-weight: 600;
 
-    color: #1E293B;
-    background-color: #FFFFFF;
+    color: var(--color-text-primary);
+    background-color: var(--color-surface);
 
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
 
     cursor: pointer;
 
@@ -24,6 +25,6 @@
 }
 
 .login-option:hover {
-    background-color: #DBEAFE;
-    border-color: #2563EB;
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-primary);
 }

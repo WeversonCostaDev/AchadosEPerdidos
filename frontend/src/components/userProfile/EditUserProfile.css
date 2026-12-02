@@ -1,0 +1,120 @@
+
+.edit-user-profile {
+    width: 100%;
+    max-width: 500px;
+    padding: 32px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.edit-user-profile h2 {
+    margin: 0 0 8px;
+    color: var(--color-text-primary);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.edit-user-profile .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.edit-user-profile label {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.edit-user-profile input {
+    width: 100%;
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    outline: none;
+
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+
+    font-size: 15px;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.edit-user-profile input:focus {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-shadow);
+}
+
+.edit-user-profile input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.edit-user-profile button:not(.back-button) {
+    margin-top: 8px;
+    padding: 13px;
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    background: var(--color-primary);
+    color: var(--color-surface);
+
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background 0.2s, transform 0.2s;
+}
+
+.edit-user-profile button:not(.back-button):hover {
+    background: var(--color-primary-hover);
+}
+
+.edit-user-profile button:not(.back-button):active {
+    transform: scale(0.98);
+}
+
+.edit-user-profile .back-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    align-self: flex-start;
+
+    margin: 0;
+    padding: 6px 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.edit-user-profile .back-button:hover {
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.edit-user-profile .back-button:active {
+    transform: none;
+}
+
+@media (max-width: 550px) {
+    .edit-user-profile {
+        padding: 22px;
+    }
+}

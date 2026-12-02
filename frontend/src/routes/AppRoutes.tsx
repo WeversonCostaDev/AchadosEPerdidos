@@ -11,7 +11,7 @@ function AppRoutes() {
         <Routes>
             <Route element={<MainLayout />}>
                 <Route path="/" element={<Home />} />
-                <Route path="/account" element={<Account />} />
+                <Route path="/Account" element={<Account />} />
                 <Route path="/register" element={<Register />} />
             </Route>
         </Routes>

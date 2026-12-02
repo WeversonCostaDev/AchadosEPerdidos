@@ -1,12 +1,13 @@
+
 .email-step {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--spacing-md);
 }
 
 .register-title {
-    margin: 0 0 8px;
-    color: #173B67;
+    margin: 0 0 var(--spacing-sm);
+    color: var(--color-secondary);
     font-size: 18px;
 }
 
@@ -14,17 +15,23 @@
     width: 100%;
     padding: 12px;
 
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
     outline: none;
 
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: 14px;
 }
 
 .register-input:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 2px #DBEAFE;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-shadow);
+}
+
+.register-input::placeholder {
+    color: var(--color-text-muted);
 }
 
 .register-actions {
@@ -36,7 +43,7 @@
     flex: 1;
     padding: 12px;
 
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -46,23 +53,23 @@
 }
 
 .register-back {
-    border: 1px solid #CBD5E1;
-    background-color: #FFFFFF;
-    color: #64748B;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
 }
 
 .register-back:hover {
-    background-color: #F1F5F9;
-    border-color: #94A3B8;
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-text-muted);
 }
 
 .register-submit {
-    border: 1px solid #2563EB;
-    background-color: #2563EB;
-    color: #FFFFFF;
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-surface);
 }
 
 .register-submit:hover {
-    background-color: #173B67;
-    border-color: #173B67;
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
 }
