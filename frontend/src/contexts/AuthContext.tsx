@@ -9,7 +9,7 @@ export interface IUser {
     lastName: string,
     email: string;
     phone: string,
-    
+    avatarUrl?: string,
 }
 
 export type Credentials = {
@@ -21,7 +21,7 @@ interface IAuthContext{
     logged: IUser | null;
     setUser: (user: IUser) => void;
     onLogin: (credentials: Credentials)=>Promise<void>;
-    onLogout: ()=> void;
+    onLogout: ()=> Promise<void>;
 }
 
 export const AuthContext = createContext<IAuthContext | null>(null);
@@ -68,7 +68,7 @@ export function AuthProvider({children}: IAuthProviderProps){
                 toast.error(error.message);
         }
     }
-    const onLogout = async ()=>{
+    const onLogout = async () =>{
         try
         {
             const response= await logout();

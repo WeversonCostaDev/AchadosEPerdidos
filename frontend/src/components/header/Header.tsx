@@ -2,13 +2,12 @@ import Logo from "../logo/Logo";
 import Auth from "../auth/Auth";
 import SearchBar from "../searchBar/SearchBar";
 import imagemLogo from "../../assets/logo.png";
-import { useContext } from "react";
-import { AuthContext } from "../../contexts/AuthContext";
+import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 import UserMenu from "../userMenu/UserMenu";
 import "./Header.css";
 
 function Header(){
-    const context = useContext(AuthContext);
+    const context = useAuthenticatedUser();
     
     if (!context) {
     throw new Error("Header precisa estar dentro de AuthProvider");

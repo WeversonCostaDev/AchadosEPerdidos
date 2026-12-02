@@ -1,32 +1,49 @@
 import "./UserInfo.css";
 
-interface IUserProfileProps{
+interface IUserProfileProps {
     name: string;
     lastName: string;
     email: string;
     phone: string;
     onEdit?: () => void;
 }
-function UserInfo({name, lastName, email, phone, onEdit}: IUserProfileProps){
-    return(
+
+function UserInfo({
+    name,
+    lastName,
+    email,
+    phone,
+    onEdit
+}: IUserProfileProps) {
+    return (
         <section className="user-profile">
-            <div>
-                <h4>Name</h4>
-                <span>{name}</span>
+            <h3>Informações pessoais</h3>
+
+            <div className="user-profile-fields">
+                <div>
+                    <h4>Nome</h4>
+                    <span>{name}</span>
+                </div>
+
+                <div>
+                    <h4>Sobrenome</h4>
+                    <span>{lastName}</span>
+                </div>
+
+                <div>
+                    <h4>E-mail</h4>
+                    <span>{email}</span>
+                </div>
+
+                <div>
+                    <h4>Telefone</h4>
+                    <span>{phone || "Não informado"}</span>
+                </div>
             </div>
-            <div>
-                <h4>LastName</h4>
-                <span>{lastName}</span>
-            </div>
-            <div>
-                <h4>Email</h4>
-                <span>{email}</span>
-            </div>
-            <div>
-                <h4>Phone</h4>
-                <span>{phone}</span>
-            </div>
-            <button onClick={onEdit}>Editar</button>
+
+            <button onClick={onEdit}>
+                Editar informações
+            </button>
         </section>
     );
 }

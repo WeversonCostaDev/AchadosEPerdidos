@@ -1,5 +1,4 @@
-import { useContext } from "react";
-import { AuthContext } from "../../contexts/AuthContext";
+import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 import type { IUser } from "../../services/userService";
 import { UserUpdate } from "../../services/userService";
 import "./EditUserProfile.css";
@@ -12,10 +11,7 @@ interface IEditUserProfile{
 
 function EditUserProfile({onBack}: IEditUserProfile){
 
-    const context = useContext(AuthContext);
-    if(!context) throw new Error("EditUserProfile precisa estar dentro de um AuthContext!");
-    if(!context.logged) throw new Error("Não há nenhum usuário logado no momento!");
-
+    const context = useAuthenticatedUser();
     const userLogged = context.logged;
 
     const handleEdit = async (event: React.SubmitEvent<HTMLFormElement>) => {

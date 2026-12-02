@@ -1,6 +1,8 @@
 .profile-container {
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px 20px;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+
+    width: 100%;
+    min-width: 0;
 }

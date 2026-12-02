@@ -9,6 +9,7 @@ type IUser = {
     email: string,
     phone?: string | null,
     password: string,
+    avatarUrl?: string
 }
 
 export const handlers = [
@@ -39,6 +40,7 @@ export const handlers = [
             lastName: user.lastName,
             email: user.email,
             phone: user.phone,
+            avatarUrl: user.avatarUrl
         }
 
         return HttpResponse.json(
@@ -132,6 +134,7 @@ export const handlers = [
         userData.email ? user.email = userData.email : null;
         userData.lastName ? user.lastName = userData.lastName : null;
         userData.phone ? user.phone = userData.phone : null;
+        userData.avatarUrl ? user.avatarUrl = userData.avatarUrl : null;
 
         const userUpdated = {
             id: user.id,
@@ -167,4 +170,47 @@ export const handlers = [
             {status: 200}
         );
     }),
+
+    http.patch("/api/users/:id/avatar", async (httpcontext) => {
+    const id = httpcontext.params.id;
+
+    const formData = await httpcontext.request.formData();
+    const avatar = formData.get("avatar");
+
+    const user = users.find(u => u.id === id);
+
+    if (!user) {
+        return HttpResponse.json(
+            { message: "Usuário não encontrado!" },
+            { status: 404 }
+        );
+    }
+
+    if (!(avatar instanceof File)) {
+        return HttpResponse.json(
+            { message: "Nenhuma imagem foi enviada!" },
+            { status: 400 }
+        );
+    }
+
+    // Simula a URL que seria gerada pelo backend real.
+    user.avatarUrl = URL.createObjectURL(avatar);
+
+    const userUpdated = {
+        id: user.id,
+        name: user.name,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        avatarUrl: user.avatarUrl
+    };
+
+    return HttpResponse.json(
+        {
+            message: "Foto de perfil atualizada com sucesso!",
+            user: userUpdated
+        },
+        { status: 200 }
+    );
+}),
 ];

@@ -6,6 +6,7 @@ export type IUser = {
     lastName: string,
     email: string,
     phone: string,
+    avatarUrl?:string,
 }
 
 
@@ -42,4 +43,30 @@ export async function getUserById(id: string):Promise<IServiceResponse<null>> {
         data: null,
     }
     return result;
+}
+
+export async function updateUserAvatar(
+    id: string,
+    file: File
+): Promise<IServiceResponse<IUser>> {
+
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    const response = await fetch(`/api/users/${id}/avatar`, {
+        method: "PATCH",
+        credentials: "include",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Erro ao atualizar foto de perfil.");
+    }
+
+    return {
+        message: data.message,
+        data: data.user
+    };
 }

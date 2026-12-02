@@ -1,16 +1,15 @@
 import Dropdown from "../dropdown/Dropdown";
 import { Link } from "react-router-dom";
 import "./UserMenu.css";
-import { useContext} from "react";
-import { AuthContext } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 
 interface IUserMenuProps{
     userName: string;
 }
 
 export function UserMenu({userName}: IUserMenuProps){
-    const context = useContext(AuthContext);
+    const context = useAuthenticatedUser();
     const navigate = useNavigate();
 
     if(!context)
