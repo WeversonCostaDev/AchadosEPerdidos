@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import Home from "../pages/Home";
-import Account from "../pages/Account";
+import Account from "../pages/account";
 import Register from "../pages/Register";
 
 

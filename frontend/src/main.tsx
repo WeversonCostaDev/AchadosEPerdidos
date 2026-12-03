@@ -8,10 +8,10 @@ import "./main.css";
 // 	Inicializa o React e configura o roteamento.
 import App from './App.tsx'
 
-if(import.meta.env.DEV){
+/*if(import.meta.env.DEV){
     const {worker} = await import("./mocks/browser.ts")
     await worker.start();
-}
+}*/
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

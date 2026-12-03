@@ -52,7 +52,7 @@ export function AuthProvider({children}: IAuthProviderProps){
         try{
             const response = await login(credentials);
             setLogged(response.data);
-            console.log(logged);
+            console.log(response.data);
             toast.success(response.message);
         }
         catch(error){
