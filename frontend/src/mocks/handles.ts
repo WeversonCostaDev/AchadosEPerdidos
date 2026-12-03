@@ -142,6 +142,7 @@ export const handlers = [
             lastName: user.lastName,
             email: user.email,
             phone: user.phone,
+            avatarUrl: user.avatarUrl,
         }
 
         return HttpResponse.json(

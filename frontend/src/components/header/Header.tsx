@@ -1,25 +1,22 @@
+import { useContext } from "react";
+import { AuthContext } from "../../contexts/AuthContext";
+
 import Logo from "../logo/Logo";
 import Auth from "../auth/Auth";
 import SearchBar from "../searchBar/SearchBar";
-import imagemLogo from "../../assets/logo.png";
-import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 import UserMenu from "../userMenu/UserMenu";
+
+import imagemLogo from "../../assets/logo.png";
 import "./Header.css";
 
-function Header(){
-    const context = useAuthenticatedUser();
-    
+function Header() {
+    const context = useContext(AuthContext);
+
     if (!context) {
-    throw new Error("Header precisa estar dentro de AuthProvider");
+        throw new Error("Header precisa estar dentro de AuthProvider");
     }
 
-    if (context.logged) {
-        console.log(`Usuário: ${context.logged.name}`);
-    } else {
-        console.log("Nenhum usuário autenticado");
-    }
-
-    return(
+    return (
         <header className="header">
 
             <div className="header-notifications">
@@ -27,27 +24,28 @@ function Header(){
             </div>
 
             <div className="header-content">
+
                 <Logo
                     src={imagemLogo}
                     alt="logo do site"
                 />
-                
+
                 <SearchBar
                     placeholder="O que você quer pesquisar?"
                 />
 
                 <div className="header-actions">
 
-                    {context.logged ?
-                        
+                    {context.logged ? (
                         <UserMenu
                             userName={context.logged.name}
                         />
-                    :
+                    ) : (
                         <Auth
                             dropdownName="Entrar ou Cadastrar"
                         />
-                    }
+                    )}
+
                 </div>
             </div>
         </header>
