@@ -3,7 +3,6 @@ import { cadastrar, entrar, obterUsuarioLogado } from "../controllers/auth.contr
 import { autenticar } from "../middlewares/auth.middleware.js";
 
 const router = Router();
-
 router.post("/register", cadastrar);
 router.post("/login", entrar);
 router.get("/me", autenticar, obterUsuarioLogado);

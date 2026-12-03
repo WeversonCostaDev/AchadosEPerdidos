@@ -6,7 +6,8 @@ import { paraPublico, type UsuarioPublico } from "../types/usuario.js";
 import { gerarToken } from "../utils/token.js";
 
 // Quanto maior, mais seguro (e mais lento). 10 é o padrão recomendado.
-const CUSTO_HASH = 10;
+export const CUSTO_HASH = 10;
+
 
 // Hash "de mentira" usado quando o e-mail não existe. Assim o bcrypt.compare roda
 // mesmo assim e o tempo de resposta não revela se o e-mail está cadastrado.

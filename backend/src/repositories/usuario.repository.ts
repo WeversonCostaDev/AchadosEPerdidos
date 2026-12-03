@@ -69,3 +69,25 @@ export async function criar(dados: NovoUsuario): Promise<number> {
     );
     return resultado.insertId;
 }
+
+export async function atualizarNomeUsuario(id: number, nomeUsuario: string): Promise<void> {
+    await pool.execute<ResultSetHeader>(
+        "UPDATE usuarios SET nome_usuario = ? WHERE id = ?",
+        [nomeUsuario, id],
+    );
+}
+
+export async function atualizarSenha(id: number, senhaHash: string): Promise<void> {
+    await pool.execute<ResultSetHeader>(
+        "UPDATE usuarios SET senha_hash = ? WHERE id = ?",
+        [senhaHash, id],
+    );
+}
+
+// Passe null para remover o avatar.
+export async function atualizarAvatar(id: number, avatarUrl: string | null): Promise<void> {
+    await pool.execute<ResultSetHeader>(
+        "UPDATE usuarios SET avatar_url = ? WHERE id = ?",
+        [avatarUrl, id],
+    );
+}
