@@ -1,11 +1,7 @@
 
-import type {IUser} from "../contexts/AuthContext";
+import type {IUser} from "../types/user";
 import type { Credentials } from "../contexts/AuthContext";
-
-export interface IServiceResponse<T> {
-    message: string;
-    data: T;
-}
+import type { IServiceResponse } from "../types/service";
 
 export async function login(credentials:Credentials): Promise<IServiceResponse<IUser>>{
 

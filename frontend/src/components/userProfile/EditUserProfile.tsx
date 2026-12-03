@@ -1,5 +1,5 @@
 import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
-import type { IUser } from "../../services/userService";
+import type {IUser} from "../../types/user";
 import { UserUpdate } from "../../services/userService";
 import "./EditUserProfile.css";
 import { toast } from "sonner";

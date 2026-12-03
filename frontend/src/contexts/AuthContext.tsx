@@ -2,15 +2,7 @@ import { createContext, useState, useEffect } from "react";
 import { getCurrentUser } from "../services/authService";
 import {login, logout} from "../services/authService";
 import { toast } from "sonner";
-
-export interface IUser {
-    id: string;
-    name: string;
-    lastName: string,
-    email: string;
-    phone: string,
-    avatarUrl?: string,
-}
+import type {IUser} from "../types/user";
 
 export type Credentials = {
     email: string;

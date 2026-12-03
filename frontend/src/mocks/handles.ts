@@ -1,9 +1,9 @@
 import {http, HttpResponse} from "msw";
 
-const users: Array<IUser> = [{id: "1", name: "zezim", lastName: "zuza", email: "zezim@gmail.com", password: "123", phone: null}];
+const users: Array<IUser> = [{id: 1, name: "zezim", lastName: "zuza", email: "zezim@gmail.com", password: "123", phone: null}];
 
 type IUser = {
-    id: string,
+    id: number,
     name: string,
     lastName: string,
     email: string,
@@ -100,7 +100,7 @@ export const handlers = [
         }
 
         const user: IUser = {
-            id: Date.now().toString(),
+            id: Date.now(),
             name: "UserName",
             lastName: "UserLastName",
             email: email,
@@ -118,7 +118,7 @@ export const handlers = [
         });
     }),
     http.patch("/api/users/:id", async(httpcontext)=> {
-        const id = httpcontext.params.id;
+        const id = Number(httpcontext.params.id);
         const userData = await httpcontext.request.json() as Partial<IUser>;
 
         const user = users.find(u => u.id === id) as IUser;
@@ -154,7 +154,7 @@ export const handlers = [
         );
     }),
     http.get("/api/users/:id", async(httpcontext) => {
-        const id = httpcontext.params.id;
+        const id = Number(httpcontext.params.id);
         const user = users.find(u => u.id === id);
 
         if(!user){
@@ -173,7 +173,7 @@ export const handlers = [
     }),
 
     http.patch("/api/users/:id/avatar", async (httpcontext) => {
-    const id = httpcontext.params.id;
+    const id = Number(httpcontext.params.id);
 
     const formData = await httpcontext.request.formData();
     const avatar = formData.get("avatar");

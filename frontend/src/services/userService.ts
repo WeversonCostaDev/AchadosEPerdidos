@@ -1,16 +1,8 @@
-import type { IServiceResponse } from "./authService";
-
-export type IUser = {
-    id: string,
-    name: string,
-    lastName: string,
-    email: string,
-    phone: string,
-    avatarUrl?:string,
-}
+import type { IServiceResponse } from "../types/service";
+import type{ IUser } from "../types/user";
 
 
-export async function UserUpdate(id: string, data: Partial<IUser>): Promise<IServiceResponse<IUser>>{
+export async function UserUpdate(id: number, data: Partial<IUser>): Promise<IServiceResponse<IUser>>{
 
     const response = await fetch(`/api/users/${id}`, {
         method: "PATCH",
@@ -27,7 +19,7 @@ export async function UserUpdate(id: string, data: Partial<IUser>): Promise<ISer
         data: result.user,
     } 
 }
-export async function getUserById(id: string):Promise<IServiceResponse<null>> {
+export async function getUserById(id: number):Promise<IServiceResponse<null>> {
     const response = await fetch(`/api/users/getById${id}`,{
         method: "GET",
         headers: 
@@ -46,7 +38,7 @@ export async function getUserById(id: string):Promise<IServiceResponse<null>> {
 }
 
 export async function updateUserAvatar(
-    id: string,
+    id: number,
     file: File
 ): Promise<IServiceResponse<IUser>> {
 
