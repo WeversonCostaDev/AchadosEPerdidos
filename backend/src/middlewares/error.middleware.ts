@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { ZodError } from "zod";
 import { AppError } from "../errors/AppError.js";
 
@@ -8,6 +9,8 @@ export function rotaNaoEncontrada(_request: Request, response: Response) {
 }
 
 // Formato padrão de erro da API:
+// { "mensagem": "texto geral", "campos": { "nomeDoCampo": "mensagem do campo" } }
+// ("campos" só aparece quando o erro é de validação/conflito em campos específicos)
 export function tratarErros(
     erro: unknown,
     _request: Request,
@@ -30,6 +33,22 @@ export function tratarErros(
             campos[nome] ??= problema.message;
         }
         response.status(400).json({ mensagem: "Dados inválidos.", campos });
+        return;
+    }
+
+    // Erros do upload de arquivo (tamanho excedido, campo com nome errado...)
+    if (erro instanceof multer.MulterError) {
+        if (erro.code === "LIMIT_FILE_SIZE") {
+            response.status(400).json({
+                mensagem: "Arquivo muito grande.",
+                campos: { avatar: "A imagem deve ter no máximo 2 MB." },
+            });
+            return;
+        }
+        response.status(400).json({
+            mensagem: "Erro no envio do arquivo.",
+            campos: { avatar: "Envie uma única imagem no campo 'avatar'." },
+        });
         return;
     }
 
