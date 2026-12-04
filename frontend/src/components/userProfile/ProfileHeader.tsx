@@ -8,7 +8,7 @@ interface IProfileHeaderProps {
     name: string;
     lastName: string;
     email: string;
-    avatarUrl?: string;
+    avatarUrl: string | null;
     
 }
 
@@ -25,7 +25,7 @@ function ProfileHeader({ name, lastName, email, avatarUrl}: IProfileHeaderProps)
 
         if(file){
             try{
-                const response = await updateUserAvatar(context.logged.id, file);
+                const response = await updateUserAvatar(file);
                 context.setUser(response.data);
                 console.log(response.message);
 

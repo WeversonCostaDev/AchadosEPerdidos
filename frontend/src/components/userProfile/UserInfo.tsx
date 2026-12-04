@@ -2,9 +2,9 @@ import "./UserInfo.css";
 
 interface IUserProfileProps {
     name: string;
-    lastName: string;
+    lastName: string | null;
     email: string;
-    phone: string;
+    phone: string | null;
     onEdit?: () => void;
 }
 
@@ -27,7 +27,7 @@ function UserInfo({
 
                 <div>
                     <h4>Sobrenome</h4>
-                    <span>{lastName}</span>
+                    <span>{lastName || "Não informado"}</span>
                 </div>
 
                 <div>

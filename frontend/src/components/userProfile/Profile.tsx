@@ -23,8 +23,8 @@ export function Profile() {
     return (
         <div className="profile-container">
             <ProfileHeader
-                name={context.logged.name}
-                lastName={context.logged.lastName}
+                name={context.logged.nomeUsuario}
+                lastName={context.logged.sobrenome}
                 email={context.logged.email}
                 avatarUrl={context.logged.avatarUrl}
             />
@@ -35,10 +35,10 @@ export function Profile() {
                 />
             ) : (
                 <UserInfo
-                    name={context.logged.name}
-                    lastName={context.logged.lastName}
+                    name={context.logged.nomeUsuario}
+                    lastName={context.logged.sobrenome}
                     email={context.logged.email}
-                    phone={context.logged.phone}
+                    phone={context.logged.telefone}
                     onEdit={() => setIsEditing(true)}
                 />
             )}

@@ -1,5 +1,5 @@
 import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
-import type {IUser} from "../../types/user";
+import type {UsuarioPublico} from "../../types/user";
 import { UserUpdate } from "../../services/userService";
 import "./EditUserProfile.css";
 import { toast } from "sonner";
@@ -24,17 +24,17 @@ function EditUserProfile({onBack}: IEditUserProfile){
         const emailForm = data.get("email");
         const phoneForm = data.get("phone");
 
-        const user: Partial<IUser> = {
+        const user: Partial<UsuarioPublico> = {
             id: userLogged.id,
         }
 
-        nameForm ? user.name = nameForm.toString() : null;
-        lastNameForm ? user.lastName = lastNameForm.toString() : null; 
+        nameForm ? user.nomeUsuario = nameForm.toString() : null;
+        lastNameForm ? user.sobrenome = lastNameForm.toString() : null; 
         emailForm ? user.email = emailForm.toString() : null;
-        phoneForm ? user.phone = phoneForm.toString(): null;
+        phoneForm ? user.telefone = phoneForm.toString(): null;
 
         try{
-            const response = await UserUpdate(userLogged.id, user);
+            const response = await UserUpdate(user);
             console.log("Resposta do serviço:", response);
             toast.success(response.message)
             if(!context.logged) return;
@@ -58,12 +58,12 @@ function EditUserProfile({onBack}: IEditUserProfile){
 
             <div className="form-group">
                 <label htmlFor="name">Nome</label>
-                <input id="name" name="name" type="text" placeholder="Seu nome" defaultValue={context.logged.name} />
+                <input id="name" name="name" type="text" placeholder="Seu nome" defaultValue={context.logged.nomeUsuario} />
             </div>
 
             <div className="form-group">
                 <label htmlFor="lastName">Sobrenome</label>
-                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" defaultValue={context.logged.lastName}/>
+                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" defaultValue={context.logged.sobrenome}/>
             </div>
 
             <div className="form-group">
@@ -73,7 +73,7 @@ function EditUserProfile({onBack}: IEditUserProfile){
 
             <div className="form-group">
                 <label htmlFor="phone">Telefone</label>
-                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" defaultValue={context.logged.phone}/>
+                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" defaultValue={context.logged.telefone || "Não informado"}/>
             </div>
 
             <button type="submit">Salvar alterações</button>

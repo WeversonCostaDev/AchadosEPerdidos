@@ -19,8 +19,8 @@ function Account() {
     const {onLogout} = useAuthenticatedUser();
     const navigate = useNavigate(); 
 
-    const handleLogout = async() => {
-        await onLogout();
+    const handleLogout = () => {
+        onLogout();
         navigate("/");
     }
 

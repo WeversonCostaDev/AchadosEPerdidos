@@ -29,6 +29,9 @@ export async function alterarSenha(request: Request, response: Response) {
 
 // PUT /api/perfil/avatar   (multipart/form-data, campo "avatar")
 export async function enviarAvatar(request: Request, response: Response) {
+    console.log("Arquivo recebido:", request.file);
+    console.log("Content-Type:", request.headers["content-type"]);
+
     const { id } = exigirUsuario(request);
 
     if (!request.file) {

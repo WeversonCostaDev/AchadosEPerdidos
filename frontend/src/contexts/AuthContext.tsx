@@ -2,7 +2,7 @@ import { createContext, useState, useEffect } from "react";
 import { getCurrentUser } from "../services/authService";
 import {login, logout} from "../services/authService";
 import { toast } from "sonner";
-import type {IUser} from "../types/user";
+import type {UsuarioPublico} from "../types/user";
 
 export type Credentials = {
     email: string;
@@ -10,10 +10,10 @@ export type Credentials = {
 }
 
 interface IAuthContext{
-    logged: IUser | null;
-    setUser: (user: IUser) => void;
+    logged: UsuarioPublico | null;
+    setUser: (user: UsuarioPublico) => void;
     onLogin: (credentials: Credentials)=>Promise<void>;
-    onLogout: ()=> Promise<void>;
+    onLogout: ()=> void;
 }
 
 export const AuthContext = createContext<IAuthContext | null>(null);
@@ -23,10 +23,10 @@ interface IAuthProviderProps{
 }
 
 export function AuthProvider({children}: IAuthProviderProps){
-    const [logged, setLogged] = useState<IUser | null>(null);
+    const [logged, setLogged] = useState<UsuarioPublico | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     
-    const setUser = (user: IUser) => {
+    const setUser = (user: UsuarioPublico) => {
         setLogged(user);
     }
     
@@ -60,10 +60,10 @@ export function AuthProvider({children}: IAuthProviderProps){
                 toast.error(error.message);
         }
     }
-    const onLogout = async () =>{
+    const onLogout = () =>{
         try
         {
-            const response= await logout();
+            const response= logout();
             setLogged(null);
             toast.success(response.message);
         }

@@ -38,7 +38,7 @@ function Header() {
 
                     {context.logged ? (
                         <UserMenu
-                            userName={context.logged.name}
+                            userName={context.logged.nomeUsuario}
                         />
                     ) : (
                         <Auth

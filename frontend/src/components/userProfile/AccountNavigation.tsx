@@ -12,7 +12,7 @@ interface IAccountNavigationProps {
     items: IAccountNavigationItem[];
     activeItem: string;
     onSelect: (id: string) => void;
-    onLogout: () => Promise<void>;
+    onLogout: () => void;
 }
 
 function AccountNavigation({
