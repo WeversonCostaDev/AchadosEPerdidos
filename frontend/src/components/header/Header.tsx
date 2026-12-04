@@ -29,23 +29,24 @@ function Header() {
                     src={imagemLogo}
                     alt="logo do site"
                 />
+                <div className="desktop">
+                    <SearchBar
+                        placeholder="O que você quer pesquisar?"
+                    />
 
-                <SearchBar
-                    placeholder="O que você quer pesquisar?"
-                />
+                    <div className="header-actions">
 
-                <div className="header-actions">
-
-                    {context.logged ? (
-                        <UserMenu
-                            userName={context.logged.nomeUsuario}
-                        />
-                    ) : (
-                        <Auth
-                            dropdownName="Entrar ou Cadastrar"
-                        />
-                    )}
-
+                        {context.logged ? (
+                            <UserMenu
+                                userName={context.logged.nomeUsuario}
+                            />
+                        ) : (
+                            <Auth
+                                dropdownName="Entrar ou Cadastrar"
+                            />
+                        )}
+                        
+                    </div>
                 </div>
             </div>
         </header>
