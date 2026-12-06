@@ -9,11 +9,10 @@ export function obterPerfil(request: Request, response: Response) {
     response.status(200).json({ usuario: exigirUsuario(request) });
 }
 
-// PUT /api/perfil   { nomeUsuario }
 export async function atualizarPerfil(request: Request, response: Response) {
     const { id } = exigirUsuario(request);
     const dados = atualizarPerfilSchema.parse(request.body);
-    const usuario = await perfilService.atualizarNomeUsuario(id, dados.nomeUsuario);
+    const usuario = await perfilService.atualizarPerfil(id, dados);
 
     response.status(200).json({ mensagem: "Perfil atualizado com sucesso.", usuario });
 }

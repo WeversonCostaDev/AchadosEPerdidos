@@ -17,6 +17,7 @@ router.use(autenticar);
 
 router.get("/", obterPerfil);
 router.put("/", atualizarPerfil);
+router.patch("/", atualizarPerfil);
 router.put("/senha", alterarSenha);
 router.put("/avatar", receberAvatar, enviarAvatar);
 router.delete("/avatar", removerAvatar);

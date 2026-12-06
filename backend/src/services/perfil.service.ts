@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import { AppError } from "../errors/AppError.js";
 import * as usuarioRepository from "../repositories/usuario.repository.js";
-import type { AlterarSenhaInput } from "../schemas/perfil.schema.js";
+import type { AlterarSenhaInput, AtualizarPerfilInput } from "../schemas/perfil.schema.js";
 import { paraPublico, type UsuarioPublico } from "../types/usuario.js";
 import {
     detectarTipoImagem,
@@ -19,24 +19,34 @@ async function carregarUsuario(id: number) {
     return usuario;
 }
 
-export async function atualizarNomeUsuario(usuarioId: number, nomeUsuario: string): Promise<UsuarioPublico> {
-    const existente = await usuarioRepository.buscarPorNomeUsuario(nomeUsuario);
+export async function atualizarPerfil(usuarioId: number, dados: AtualizarPerfilInput): Promise<UsuarioPublico> {
+    // Nome de usuário e e-mail são únicos: só há conflito se pertencerem a OUTRA pessoa
+    const conflitos: Record<string, string> = {};
 
-    // Conflito só se o nome pertence a OUTRA pessoa (manter o próprio nome é permitido)
-    if (existente && existente.id !== usuarioId) {
-        throw new AppError(409, "Não foi possível atualizar o perfil.", {
-            nomeUsuario: "Este nome de usuário já está em uso.",
-        });
+    if (dados.nomeUsuario !== undefined) {
+        const existente = await usuarioRepository.buscarPorNomeUsuario(dados.nomeUsuario);
+        if (existente && existente.id !== usuarioId) {
+            conflitos.nomeUsuario = "Este nome de usuário já está em uso.";
+        }
+    }
+
+    if (dados.email !== undefined) {
+        const existente = await usuarioRepository.buscarPorEmail(dados.email);
+        if (existente && existente.id !== usuarioId) {
+            conflitos.email = "Este e-mail já está cadastrado.";
+        }
+    }
+
+    if (Object.keys(conflitos).length > 0) {
+        throw new AppError(409, "Não foi possível atualizar o perfil.", conflitos);
     }
 
     try {
-        await usuarioRepository.atualizarNomeUsuario(usuarioId, nomeUsuario);
+        await usuarioRepository.atualizarPerfil(usuarioId, dados);
     } catch (erro) {
-        // Rede de segurança contra duas trocas simultâneas para o mesmo nome (UNIQUE do banco)
+        // Rede de segurança contra duas alterações simultâneas para o mesmo valor (UNIQUE do banco)
         if (typeof erro === "object" && erro !== null && "code" in erro && erro.code === "ER_DUP_ENTRY") {
-            throw new AppError(409, "Não foi possível atualizar o perfil.", {
-                nomeUsuario: "Este nome de usuário já está em uso.",
-            });
+            throw new AppError(409, "E-mail ou nome de usuário já em uso.");
         }
         throw erro;
     }
