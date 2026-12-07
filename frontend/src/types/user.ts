@@ -10,7 +10,8 @@ export interface IUser {
 export interface UsuarioPublico {
     id: number;
     nomeUsuario: string;
-    sobrenome:string;
+    nome: string | null;
+    sobrenome:string | null;
     email: string;
     avatarUrl: string | null;
     telefone: string | null;
@@ -19,5 +20,17 @@ export interface UsuarioPublico {
     criadoEm: Date;
 }
 
+export interface UsuarioExibicao {
+    nome: string;
+    sobrenome: string;
+    email: string;
+    telefone: string;
+    avatarUrl:string;
+}
+
 export type PerfilUsuario = "comum" | "admin";
 export type StatusUsuario = "ativo" | "bloqueado";
+
+export type AtualizarPerfilInput = Partial<
+    Pick<UsuarioPublico, "nomeUsuario" | "nome" | "sobrenome" | "email" | "telefone">
+>;

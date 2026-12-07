@@ -3,6 +3,7 @@ import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 import EditUserProfile from "./EditUserProfile";
 import ProfileHeader from "./ProfileHeader";
 import UserInfo from "./UserInfo";
+import { formatUserData } from "../../Utils/formatUserData";
 
 import "./Profile.css";
 
@@ -11,22 +12,15 @@ export function Profile() {
 
     const context = useAuthenticatedUser();
 
-    if (!context) {
-        throw new Error("Profile precisa estar dentro de um AuthContext");
-    }
-
-    if (!context.logged) {
-        throw new Error("Não há nenhum usuário logado no momento.");
-    }
-
+    const user = formatUserData(context.logged);
 
     return (
         <div className="profile-container">
             <ProfileHeader
-                name={context.logged.nomeUsuario}
-                lastName={context.logged.sobrenome}
-                email={context.logged.email}
-                avatarUrl={context.logged.avatarUrl}
+                name={user.nome}
+                lastName={user.sobrenome || ""}
+                email={user.email}
+                avatarUrl={user.avatarUrl}
             />
 
             {isEditing ? (
@@ -35,10 +29,10 @@ export function Profile() {
                 />
             ) : (
                 <UserInfo
-                    name={context.logged.nomeUsuario}
-                    lastName={context.logged.sobrenome}
-                    email={context.logged.email}
-                    phone={context.logged.telefone}
+                    name={user.nome || ""}
+                    lastName={user.sobrenome}
+                    email={user.email}
+                    phone={user.telefone}
                     onEdit={() => setIsEditing(true)}
                 />
             )}

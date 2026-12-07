@@ -70,8 +70,8 @@ export function logout(): IServiceResponse<null>{
     return serviceResponse;
 }
 
-//adicionar regras -> nome 3dig. senha min 1 letra, 1 numero e 8carcteres.
 export async function register(credentials:Credentials): Promise<IServiceResponse<UsuarioPublico>>{
+    
     const obj = {
         nomeUsuario: credentials.email.split("@")[0],
         email: credentials.email,

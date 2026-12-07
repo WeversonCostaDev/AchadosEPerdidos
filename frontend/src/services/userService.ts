@@ -4,10 +4,6 @@ import type{UsuarioPublico } from "../types/user";
 
 export async function UserUpdate(data: Partial<UsuarioPublico>): Promise<IServiceResponse<UsuarioPublico>>{
     const token = sessionStorage.getItem("token");
-    // ESTE MÉTODO PRECISA RECEBER ATUALIZAÇÃO PARA ACEITAR OUTROS CAMPOS
-    const teste = {
-        "nomeUsuario": "alterado"
-    }
 
     const response = await fetch(`/api/perfil/`, {
         method: "PUT",
@@ -15,7 +11,7 @@ export async function UserUpdate(data: Partial<UsuarioPublico>): Promise<IServic
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify(teste)
+        body: JSON.stringify(data)
     });
     
     const result = await response.json();

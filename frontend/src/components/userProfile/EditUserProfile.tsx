@@ -1,9 +1,9 @@
 import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
-import type {UsuarioPublico} from "../../types/user";
 import { UserUpdate } from "../../services/userService";
 import "./EditUserProfile.css";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import type { AtualizarPerfilInput } from "../../types/user";
 
 interface IEditUserProfile{
     onBack: () => void;
@@ -12,7 +12,6 @@ interface IEditUserProfile{
 function EditUserProfile({onBack}: IEditUserProfile){
 
     const context = useAuthenticatedUser();
-    const userLogged = context.logged;
 
     const handleEdit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         
@@ -23,15 +22,13 @@ function EditUserProfile({onBack}: IEditUserProfile){
         const lastNameForm = data.get("lastName");
         const emailForm = data.get("email");
         const phoneForm = data.get("phone");
+        
+        const user: AtualizarPerfilInput = {};
 
-        const user: Partial<UsuarioPublico> = {
-            id: userLogged.id,
-        }
-
-        nameForm ? user.nomeUsuario = nameForm.toString() : null;
-        lastNameForm ? user.sobrenome = lastNameForm.toString() : null; 
-        emailForm ? user.email = emailForm.toString() : null;
-        phoneForm ? user.telefone = phoneForm.toString(): null;
+        nameForm !== null ? user.nome = nameForm.toString() : null;
+        lastNameForm !== null ? user.sobrenome = lastNameForm.toString() : null;
+        emailForm !== null ? user.email = emailForm.toString() : null;
+        phoneForm !== null ? user.telefone = phoneForm.toString() : null;
 
         try{
             const response = await UserUpdate(user);
@@ -58,22 +55,22 @@ function EditUserProfile({onBack}: IEditUserProfile){
 
             <div className="form-group">
                 <label htmlFor="name">Nome</label>
-                <input id="name" name="name" type="text" placeholder="Seu nome" defaultValue={context.logged.nomeUsuario} />
+                <input id="name" name="name" type="text" placeholder="Seu nome" defaultValue={context.logged.nome || ""} />
             </div>
 
             <div className="form-group">
                 <label htmlFor="lastName">Sobrenome</label>
-                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" defaultValue={context.logged.sobrenome}/>
+                <input id="lastName" name="lastName" type="text" placeholder="Seu sobrenome" defaultValue={context.logged.sobrenome || ""}/>
             </div>
 
             <div className="form-group">
                 <label htmlFor="email">Email</label>
-                <input id="email" name="email" type="email" placeholder="seu@email.com" defaultValue={context.logged.email}/>
+                <input id="email" name="email" type="email" placeholder="seu@email.com" defaultValue={context.logged.email || ""}/>
             </div>
 
             <div className="form-group">
                 <label htmlFor="phone">Telefone</label>
-                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" defaultValue={context.logged.telefone || "Não informado"}/>
+                <input id="phone" name="phone" type="tel" placeholder="(00) 00000-0000" defaultValue={context.logged.telefone || ""}/>
             </div>
 
             <button type="submit">Salvar alterações</button>

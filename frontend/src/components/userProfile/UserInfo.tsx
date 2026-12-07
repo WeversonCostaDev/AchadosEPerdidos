@@ -27,7 +27,7 @@ function UserInfo({
 
                 <div>
                     <h4>Sobrenome</h4>
-                    <span>{lastName || "Não informado"}</span>
+                    <span>{lastName}</span>
                 </div>
 
                 <div>
@@ -37,7 +37,7 @@ function UserInfo({
 
                 <div>
                     <h4>Telefone</h4>
-                    <span>{phone || "Não informado"}</span>
+                    <span>{phone}</span>
                 </div>
             </div>
 
