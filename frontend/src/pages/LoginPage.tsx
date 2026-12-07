@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../contexts/AuthContext";
 import AuthContent from "../components/auth/AuthContent";
 import "./LoginPage.css";
+//adicionado modificacao
 
 function LoginPage() {
     const context = useContext(AuthContext);
