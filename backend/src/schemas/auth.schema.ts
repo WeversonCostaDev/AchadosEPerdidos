@@ -1,12 +1,19 @@
 import { z } from "zod";
 
-// Regras reaproveitadas no cadastro e no perfil (editar nome / trocar senha).
+// Regras reaproveitadas no cadastro e no perfil (editar nome / e-mail / trocar senha).
 export const nomeUsuarioSchema = z
     .string("Nome de usuário é obrigatório.")
     .trim()
     .min(3, "O nome de usuário deve ter no mínimo 3 caracteres.")
     .max(30, "O nome de usuário deve ter no máximo 30 caracteres.")
     .regex(/^[a-zA-Z0-9_]+$/, "Use apenas letras, números e underline (_).");
+
+export const emailSchema = z
+    .string("E-mail é obrigatório.")
+    .trim()
+    .toLowerCase()
+    .max(255, "O e-mail deve ter no máximo 255 caracteres.")
+    .pipe(z.email("E-mail inválido."));
 
 export const senhaSchema = z
     .string("Senha é obrigatória.")
@@ -18,12 +25,7 @@ export const senhaSchema = z
 
 export const cadastroSchema = z.object({
     nomeUsuario: nomeUsuarioSchema,
-    email: z
-        .string("E-mail é obrigatório.")
-        .trim()
-        .toLowerCase()
-        .max(255, "O e-mail deve ter no máximo 255 caracteres.")
-        .pipe(z.email("E-mail inválido.")),
+    email: emailSchema,
     senha: senhaSchema,
 }, "Envie os dados do cadastro em formato JSON.");
 

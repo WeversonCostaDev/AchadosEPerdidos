@@ -5,6 +5,9 @@ export type StatusUsuario = "ativo" | "bloqueado";
 export interface Usuario {
     id: number;
     nomeUsuario: string;
+    nome: string | null;
+    sobrenome: string | null;
+    telefone: string | null;
     email: string;
     senhaHash: string;
     avatarUrl: string | null;

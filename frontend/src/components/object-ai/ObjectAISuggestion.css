@@ -1,0 +1,65 @@
+.object-ai {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 420px;
+}
+
+.object-ai_upload {
+    align-self: flex-start;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.object-ai_upload:hover {
+    background-color: #1d4ed8;
+}
+
+.object-ai_preview {
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.object-ai_status {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.object-ai_erro {
+    color: #dc2626;
+}
+
+.object-ai_resultado {
+    background-color: #f3f4f6;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.object-ai_confianca {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.object-ai_aceitar {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #16a34a;
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.object-ai_aceitar:hover {
+    background-color: #15803d;
+}

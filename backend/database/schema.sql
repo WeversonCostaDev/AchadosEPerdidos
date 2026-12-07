@@ -7,6 +7,9 @@ USE achados_perdidos;
 CREATE TABLE IF NOT EXISTS usuarios (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nome_usuario   VARCHAR(50)  NOT NULL,
+  nome           VARCHAR(50)  NULL,
+  sobrenome      VARCHAR(50)  NULL,
+  telefone       VARCHAR(20)  NULL,
   email          VARCHAR(255) NOT NULL,
   senha_hash     VARCHAR(255) NOT NULL,
   avatar_url     VARCHAR(255) NULL,
