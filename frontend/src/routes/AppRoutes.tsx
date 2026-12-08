@@ -4,6 +4,8 @@ import Home from "../pages/Home";
 import Account from "../pages/account";
 import Register from "../pages/Register";
 import LoginPage from "../pages/LoginPage";
+import AdminRoute from "./AdminRoute";
+import AdminPage from "../pages/AdminPage";
 
 // Define as rotas e quais páginas devem ser exibidas.
 function AppRoutes() {
@@ -14,6 +16,11 @@ function AppRoutes() {
                 <Route path="/Account" element={<Account />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<LoginPage />} />
+
+                <Route element={<AdminRoute/>}>
+                    <Route path="/admin" element={<AdminPage />} />
+                </Route>
+
             </Route>
         </Routes>
     );
