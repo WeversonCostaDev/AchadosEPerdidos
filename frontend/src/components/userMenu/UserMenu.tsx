@@ -29,6 +29,12 @@ function UserMenu({
                     {destinationLabel}
                 </Link>
 
+                {context.logged.perfil === "admin" && (
+                    <Link to="/admin">
+                        Painel administrativo
+                    </Link>
+                )}
+
                 <button type="button" onClick={handleLogout}>
                     Sair
                 </button>

@@ -1,11 +1,5 @@
-import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
-import {
-    LayoutDashboard,
-    Users,
-    Package,
-    MessageSquareWarning
-} from "lucide-react";
+import { Outlet} from "react-router-dom";
+
 
 import { useAuthenticatedUser } from "../hooks/useAuthenticatedUser";
 
@@ -18,11 +12,12 @@ function AdminLayout() {
     return (
         <>
             <Header>
+                <h1>Área administrativa</h1>
                 <div className="header-actions">
                     <UserMenu
                         userName={context.logged.nome || context.logged.email}
-                        destinationPath="/admin"
-                        destinationLabel="Painel ADM"
+                        destinationPath="/account"
+                        destinationLabel="Minha conta"
                     />
                 </div>
             </Header>
