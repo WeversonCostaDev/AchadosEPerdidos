@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import Profile from "../components/userProfile/Profile";
-import AccountNavigation from "../components/userProfile/AccountNavigation";
+import SidebarNavigation from "../components/sidebarNavigation/SideBarNavigation";
 
 import "./Account.css";
 
@@ -62,7 +62,7 @@ function Account() {
 
                 <div className="account-content">
 
-                    <AccountNavigation
+                    <SidebarNavigation
                         items={navigationItems}
                         activeItem={activeItem}
                         onSelect={setActiveItem}

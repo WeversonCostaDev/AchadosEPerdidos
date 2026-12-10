@@ -9,11 +9,11 @@ export type Credentials = {
     password: string;
 }
 
-interface IAuthContext{
+interface IAuthContext {
     logged: UsuarioPublico | null;
     setUser: (user: UsuarioPublico) => void;
-    onLogin: (credentials: Credentials)=>Promise<void>;
-    onLogout: ()=> void;
+    onLogin: (credentials: Credentials) => Promise<UsuarioPublico | null>;
+    onLogout: () => void;
 }
 
 export const AuthContext = createContext<IAuthContext | null>(null);
@@ -48,18 +48,22 @@ export function AuthProvider({children}: IAuthProviderProps){
     verifyUser();
 }, []);
 
-    const onLogin = async (credentials: Credentials) =>{
-        try{
-            const response = await login(credentials);
-            setLogged(response.data);
-            console.log(response.data);
-            toast.success(response.message);
-        }
-        catch(error){
-            if(error instanceof Error)
-                toast.error(error.message);
-        }
+    const onLogin = async (credentials: Credentials) => {
+    try {
+        const response = await login(credentials);
+
+        setLogged(response.data);
+        toast.success(response.message);
+
+        return response.data;
     }
+    catch (error) {
+        if (error instanceof Error)
+            toast.error(error.message);
+
+        return null;
+    }
+    };
     const onLogout = () =>{
         try
         {

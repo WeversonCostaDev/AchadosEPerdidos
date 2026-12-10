@@ -2,6 +2,7 @@ import "./LoginForm.css";
 import { useContext } from "react";
 import { AuthContext } from "../../contexts/AuthContext";
 import type { Credentials } from "../../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 interface ILoginFormProps{
     onBack: () => void;
@@ -14,6 +15,7 @@ interface ILoginFormProps{
 
 function LoginForm({ onRegister, onBack, handleEmail, email, handlePassword, password}: ILoginFormProps) {
     const context = useContext(AuthContext);
+    const navigate = useNavigate();
 
     if(!context) throw new Error ("LoginForm precisa estar dentro de um Authprovider.");
 
@@ -22,13 +24,24 @@ function LoginForm({ onRegister, onBack, handleEmail, email, handlePassword, pas
 
         const data = new FormData(event.target);
 
-        const email: string = String(data.get("email"));
-        const password: string = String(data.get("password"));
+        const email = String(data.get("email"));
+        const password = String(data.get("password"));
+
         const credentials: Credentials = {
-            email, password
+            email,
+            password
         };
-        context.onLogin(credentials);
-    }
+
+        const usuario = await context.onLogin(credentials);
+
+        if (!usuario) return;
+
+        if (usuario.perfil === "admin") {
+            navigate("/admin");
+        } else {
+            navigate("/");
+        }
+};
     
     return (
         <form className="login-form" onSubmit={handleLogin}>
@@ -57,7 +70,7 @@ function LoginForm({ onRegister, onBack, handleEmail, email, handlePassword, pas
             />
 
             <div className="login-actions">
-                <button className="login-back" onClick={onBack}>
+                <button type="button" className="login-back" onClick={onBack}>
                     Voltar
                 </button>
 
@@ -68,7 +81,7 @@ function LoginForm({ onRegister, onBack, handleEmail, email, handlePassword, pas
 
             <p className="login-register-text">
                 Não tem uma conta?
-                <button className="login-register-button" onClick={onRegister}>
+                <button type="button" className="login-register-button" onClick={onRegister}>
                     Cadastre-se
                 </button>
             </p>

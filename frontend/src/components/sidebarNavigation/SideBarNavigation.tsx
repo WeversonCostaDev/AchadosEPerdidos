@@ -1,33 +1,35 @@
-import "./AccountNavigation.css";
+import "./SidebarNavigation.css";
 import { LogOut } from "lucide-react";
 
-
-interface IAccountNavigationItem {
+interface ISidebarNavigationItem {
     id: string;
     label: string;
     icon: React.ReactNode;
 }
 
-interface IAccountNavigationProps {
-    items: IAccountNavigationItem[];
+interface ISidebarNavigationProps {
+    items: ISidebarNavigationItem[];
     activeItem: string;
     onSelect: (id: string) => void;
     onLogout: () => void;
 }
 
-function AccountNavigation({
+function SidebarNavigation({
     items,
     activeItem,
     onSelect,
     onLogout
-}: IAccountNavigationProps) {
+}: ISidebarNavigationProps) {
     return (
-        <aside className="account-sidebar">
-            <nav className="account-navigation">
+        <aside className="sidebar">
+            <nav className="sidebar-navigation">
                 {items.map(item => (
                     <button
                         key={item.id}
-                        className={`account-nav-item ${activeItem === item.id ? "active" : ""}`}
+                        type="button"
+                        className={`sidebar-nav-item ${
+                            activeItem === item.id ? "active" : ""
+                        }`}
                         onClick={() => onSelect(item.id)}
                     >
                         {item.icon}
@@ -35,12 +37,14 @@ function AccountNavigation({
                     </button>
                 ))}
 
-                <div className="account-nav-divider" />
+                <div className="sidebar-nav-divider" />
 
                 <button
-                    className="account-nav-item logout"
+                    type="button"
+                    className="sidebar-nav-item logout"
                     onClick={onLogout}
-                >   <LogOut size={20} />
+                >
+                    <LogOut size={20} />
                     Sair
                 </button>
             </nav>
@@ -48,4 +52,4 @@ function AccountNavigation({
     );
 }
 
-export default AccountNavigation;
+export default SidebarNavigation;

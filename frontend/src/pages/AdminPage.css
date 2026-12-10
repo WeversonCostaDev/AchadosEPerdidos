@@ -1,0 +1,57 @@
+
+.admin-page {
+    width: min(1200px, 92%);
+    margin: 40px auto;
+}
+
+.admin-page-header {
+    margin-bottom: 32px;
+}
+
+.admin-page-header h1 {
+    font-size: 1.8rem;
+    color: var(--color-text);
+    margin-bottom: 8px;
+}
+
+.admin-page-header p {
+    color: var(--color-text-secondary);
+}
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.admin-content {
+    min-width: 0;
+    min-height: 400px;
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.admin-content h2 {
+    font-size: 1.4rem;
+    color: var(--color-text);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .admin-page {
+        margin: 24px auto;
+    }
+
+    .admin-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .admin-content {
+        padding: 20px;
+        min-height: 300px;
+    }
+}

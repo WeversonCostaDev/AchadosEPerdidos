@@ -1,0 +1,65 @@
+/* Página */
+
+.admin-page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+/* Container principal */
+
+.admin-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Cabeçalho */
+
+.admin-heading {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.admin-heading h1 {
+    margin: 0;
+}
+
+.admin-heading p {
+    margin: 6px 0 0;
+    color: var(--color-text-secondary);
+}
+
+/* Conteúdo */
+
+.admin-content {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* Conteúdo principal */
+
+.admin-main {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    .admin-page {
+        padding: var(--spacing-lg) var(--spacing-md);
+    }
+
+    .admin-content {
+        grid-template-columns: 1fr;
+    }
+}

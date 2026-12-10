@@ -43,7 +43,7 @@ function AdminRoute() {
     }
 
     if (status === "nao-autenticado") {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/" replace />;
     }
 
     if (status === "negado") {
