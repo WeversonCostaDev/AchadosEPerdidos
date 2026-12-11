@@ -78,6 +78,7 @@
     opacity: 0.7;
 }
 
+/* Área para selecionar imagens */
 .report-upload {
     display: flex;
     align-items: center;
@@ -102,7 +103,8 @@
     background-color: var(--color-surface-hover);
 }
 
-.report-problem-form button {
+/* Botão de envio */
+.report-problem-form > button {
     align-self: flex-start;
     min-width: 150px;
     padding: 12px 22px;
@@ -120,14 +122,99 @@
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.report-problem-form button:hover {
+.report-problem-form > button:hover {
     opacity: 0.9;
 }
 
-.report-problem-form button:active {
+.report-problem-form > button:active {
     transform: scale(0.98);
 }
 
+/* Lista de imagens */
+.report-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.report-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background: var(--color-surface);
+}
+
+.report-preview img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.report-preview-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.report-preview-info span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.report-preview-info small,
+.report-file-hint {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+/* Botão de remover imagem */
+.report-preview .report-remove-file {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #FEE2E2;
+    color: #DC2626;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.report-preview .report-remove-file:hover {
+    background: #FECACA;
+}
+
+.report-preview .report-remove-file svg {
+    width: 18px;
+    height: 18px;
+    color: #DC2626;
+    stroke: #DC2626;
+}
+
+.report-file-hint {
+    display: block;
+    margin-top: 8px;
+}
+
+/* Responsividade */
 @media (max-width: 768px) {
     .report-problem-header h2 {
         font-size: 1.3rem;
@@ -137,7 +224,7 @@
         gap: 18px;
     }
 
-    .report-problem-form button {
+    .report-problem-form > button {
         width: 100%;
     }
 }

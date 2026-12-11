@@ -1,63 +1,81 @@
-import { useState, type ChangeEvent } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { useObjectAI, type ISugestaoIA } from "./useObjectAI";
 import "./ObjectAISuggestion.css";
 
 interface ObjectAISuggestionProps {
-    // Função chamada quando o usuário aceita a sugestão (ex.: pra preencher o formulário)
+    imagem: File | null;
     aoAceitarSugestao?: (sugestao: ISugestaoIA) => void;
 }
 
-export function ObjectAISuggestion({ aoAceitarSugestao }: ObjectAISuggestionProps) {
+export function ObjectAISuggestion({
+    imagem,
+    aoAceitarSugestao
+}: ObjectAISuggestionProps) {
     const { analisarImagem, carregando, erro } = useObjectAI();
 
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [sugestao, setSugestao] = useState<ISugestaoIA | null>(null);
 
-    async function handleArquivoSelecionado(evento: ChangeEvent<HTMLInputElement>) {
-        const arquivo = evento.target.files?.[0];
-        if (!arquivo) return;
+    const analisarImagemRef = useRef(analisarImagem);
+    analisarImagemRef.current = analisarImagem;
 
-        // Cria uma URL temporária só para mostrar a prévia da imagem na tela
-        const url = URL.createObjectURL(arquivo);
-        setPreviewUrl(url);
+    useEffect(() => {
+        if (!imagem) {
+            setSugestao(null);
+            return;
+        }
+
+        const url = URL.createObjectURL(imagem);
+        let cancelado = false;
+
         setSugestao(null);
 
-        const resultado = await analisarImagem(url);
-        if (resultado) {
-            setSugestao(resultado);
+        async function analisar() {
+            try {
+                const resultado = await analisarImagemRef.current(url);
+
+                if (!cancelado) {
+                    setSugestao(resultado);
+                }
+            } finally {
+                URL.revokeObjectURL(url);
+            }
         }
-    }
+
+        void analisar();
+
+        return () => {
+            cancelado = true;
+        };
+    }, [imagem]);
+
+    if (!imagem) return null;
 
     return (
         <div className="object-ai">
-            <label className="object-ai_upload">
-                <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleArquivoSelecionado}
-                    hidden
-                />
-                Enviar foto do objeto
-            </label>
+            <p className="object-ai_status">
+                {carregando && "Analisando imagem..."}
+            </p>
 
-            {previewUrl && (
-                <img className="object-ai_preview" src={previewUrl} alt="Pré-visualização do objeto" />
+            {erro && (
+                <p className="object-ai_erro">
+                    {erro}
+                </p>
             )}
-
-            {carregando && <p className="object-ai_status">Analisando imagem…</p>}
-
-            {erro && <p className="object-ai_erro">{erro}</p>}
 
             {sugestao && !carregando && (
                 <div className="object-ai_resultado">
                     <p>
-                        <strong>Categoria sugerida:</strong> {sugestao.categoria}{" "}
+                        <strong>Objeto identificado:</strong>{" "}
+                        {sugestao.categoria}{" "}
                         <span className="object-ai_confianca">
                             ({Math.round(sugestao.confianca * 100)}% de confiança)
                         </span>
                     </p>
+
                     <p>
-                        <strong>Descrição sugerida:</strong> {sugestao.descricao}
+                        <strong>Descrição sugerida:</strong>{" "}
+                        {sugestao.descricao}
                     </p>
 
                     {aoAceitarSugestao && (
