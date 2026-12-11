@@ -256,9 +256,13 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                         )}
                         <ObjectAISuggestion
                             imagem={imagens[0]?.arquivo ?? null}
-                            aoAceitarSugestao={(sugestao) => {
+                            aoAceitarSugestao={(sugestao, categoriaSugerida) => {
                                 setTitulo(sugestao.categoria);
                                 setDescricao(sugestao.descricao);
+
+                                if (categoriaSugerida) {
+                                    setCategoria(categoriaSugerida);
+                                }
 
                                 toast.success("Sugestões aplicadas ao formulário!");
                             }}
