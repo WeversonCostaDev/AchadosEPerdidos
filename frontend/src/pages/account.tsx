@@ -7,10 +7,12 @@ import {
     Tag,
     ClipboardList,
     ShieldCheck,
+    MessageSquareWarning,
 } from "lucide-react";
 
 import Profile from "../components/userProfile/Profile";
 import SidebarNavigation from "../components/sidebarNavigation/SideBarNavigation";
+import ReportProblem from "../components/reportProblem/ReportProblem";
 
 import "./Account.css";
 
@@ -44,6 +46,11 @@ function Account() {
             id: "security",
             label: "Segurança",
             icon: <ShieldCheck size={20} />
+        },
+        {
+            id: "report",
+            label: "Relatar um problema",
+            icon: <MessageSquareWarning size={20}/>
         }
     ];
 
@@ -77,6 +84,8 @@ function Account() {
                         {activeItem === "requests" && <div>Minhas solicitações</div>}
 
                         {activeItem === "security" && <div>Segurança</div>}
+
+                        {activeItem === "report" && <ReportProblem/>}
                     </main>
 
                 </div>

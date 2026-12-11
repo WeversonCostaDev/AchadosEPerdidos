@@ -1,0 +1,143 @@
+
+.report-problem {
+    width: 100%;
+    max-width: 800px;
+}
+
+.report-problem-header {
+    margin-bottom: 28px;
+}
+
+.report-problem-header h2 {
+    margin: 0 0 8px;
+    color: var(--color-text);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.report-problem-header p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.report-problem-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.report-problem-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-problem-form label {
+    color: var(--color-text);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.report-problem-form input,
+.report-problem-form select,
+.report-problem-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+
+    font: inherit;
+    font-size: 0.9rem;
+
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-problem-form input:focus,
+.report-problem-form select:focus,
+.report-problem-form textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.report-problem-form textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.report-problem-form input::placeholder,
+.report-problem-form textarea::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.7;
+}
+
+.report-upload {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 90px;
+    padding: 16px;
+
+    border: 1px dashed var(--color-border);
+    border-radius: 8px;
+
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface);
+
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.report-upload:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-surface-hover);
+}
+
+.report-problem-form button {
+    align-self: flex-start;
+    min-width: 150px;
+    padding: 12px 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--color-primary);
+    color: #ffffff;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.report-problem-form button:hover {
+    opacity: 0.9;
+}
+
+.report-problem-form button:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 768px) {
+    .report-problem-header h2 {
+        font-size: 1.3rem;
+    }
+
+    .report-problem-form {
+        gap: 18px;
+    }
+
+    .report-problem-form button {
+        width: 100%;
+    }
+}
