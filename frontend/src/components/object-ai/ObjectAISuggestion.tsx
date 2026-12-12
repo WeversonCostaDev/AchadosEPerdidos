@@ -1,10 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useObjectAI, type ISugestaoIA } from "./useObjectAI";
-import {
-    useObjectCategoryAI,
-    type IResultadoCategoria
-} from "./useObjectCategoryAI";
 import "./ObjectAISuggestion.css";
 
 interface ObjectAISuggestionProps {
@@ -34,27 +30,14 @@ export function ObjectAISuggestion({
         erro
     } = useObjectAI();
 
-    const {
-        analisarCategoria,
-        carregandoCategoria,
-        erroCategoria
-    } = useObjectCategoryAI();
-
     const [sugestao, setSugestao] = useState<ISugestaoIA | null>(null);
-
-    const [resultadoCategoria, setResultadoCategoria] =
-        useState<IResultadoCategoria | null>(null);
 
     const analisarImagemRef = useRef(analisarImagem);
     analisarImagemRef.current = analisarImagem;
 
-    const analisarCategoriaRef = useRef(analisarCategoria);
-    analisarCategoriaRef.current = analisarCategoria;
-
     useEffect(() => {
         if (!imagem) {
             setSugestao(null);
-            setResultadoCategoria(null);
             return;
         }
 
@@ -62,23 +45,13 @@ export function ObjectAISuggestion({
         let cancelado = false;
 
         setSugestao(null);
-        setResultadoCategoria(null);
 
         async function analisar() {
             try {
-                // Primeiro: identifica o objeto e gera a descrição.
                 const resultado = await analisarImagemRef.current(url);
 
-                if (cancelado) return;
-
-                setSugestao(resultado);
-
-                // Segundo: identifica a categoria do anúncio.
-                const resultadoCategoria =
-                    await analisarCategoriaRef.current(url);
-
                 if (!cancelado) {
-                    setResultadoCategoria(resultadoCategoria);
+                    setSugestao(resultado);
                 }
             } finally {
                 URL.revokeObjectURL(url);
@@ -89,12 +62,13 @@ export function ObjectAISuggestion({
 
         return () => {
             cancelado = true;
+            URL.revokeObjectURL(url);
         };
     }, [imagem]);
 
     if (!imagem) return null;
 
-    const categoriaSugerida = resultadoCategoria?.categoria ?? null;
+    const categoriaSugerida = sugestao?.categoriaSugerida ?? null;
 
     return (
         <div className="object-ai">
@@ -105,21 +79,9 @@ export function ObjectAISuggestion({
                 </p>
             )}
 
-            {!carregando && carregandoCategoria && (
-                <p className="object-ai_status">
-                    Identificando categoria...
-                </p>
-            )}
-
             {erro && (
                 <p className="object-ai_erro">
                     {erro}
-                </p>
-            )}
-
-            {erroCategoria && (
-                <p className="object-ai_erro">
-                    {erroCategoria}
                 </p>
             )}
 
@@ -140,18 +102,16 @@ export function ObjectAISuggestion({
                         {sugestao.descricao}
                     </p>
 
-                    {resultadoCategoria && (
-                        <p>
-                            <strong>Categoria sugerida:</strong>{" "}
-                            {nomesCategorias[resultadoCategoria.categoria]}
-                            
-                            <span className="object-ai_confianca">
-                                ({Math.round(resultadoCategoria.confianca * 100)}% de compatibilidade)
-                            </span>
-                        </p>
-                    )}
+                    <p>
+                        <strong>Categoria sugerida:</strong>{" "}
+                        {nomesCategorias[categoriaSugerida ?? "outros"]}
 
-                    {aoAceitarSugestao && !carregandoCategoria && (
+                        <span className="object-ai_confianca">
+                            ({Math.round(sugestao.confiancaCategoria * 100)}% de compatibilidade)
+                        </span>
+                    </p>
+
+                    {aoAceitarSugestao && (
                         <button
                             type="button"
                             className="object-ai_aceitar"

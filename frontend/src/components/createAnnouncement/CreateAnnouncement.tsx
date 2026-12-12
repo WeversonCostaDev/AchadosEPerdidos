@@ -1,12 +1,13 @@
 
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import "./CreateAnnouncement.css";
 
 import { ObjectAISuggestion } from "../object-ai/ObjectAISuggestion";
+import { createAnnouncement } from "../../services/announcementService";
 
 type TipoAnuncio = "perdido" | "encontrado";
 
@@ -27,6 +28,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
     const [local, setLocal] = useState("");
     const [data, setData] = useState("");
     const [imagens, setImagens] = useState<IImagemSelecionada[]>([]);
+    const [enviando, setEnviando] = useState(false);
 
     function selecionarImagens(event: ChangeEvent<HTMLInputElement>) {
         const arquivosSelecionados = Array.from(event.target.files ?? []);
@@ -72,11 +74,35 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
         });
     }
 
-    function publicarAnuncio(event: FormEvent<HTMLFormElement>) {
+    async function publicarAnuncio(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        // A conexão com o backend será feita na próxima etapa.
-        toast.info("O cadastro de anúncios ainda não está conectado ao servidor.");
+        if (enviando) return;
+
+        setEnviando(true);
+
+        try {
+            await createAnnouncement({
+                tipo,
+                titulo,
+                categoria,
+                descricao,
+                local,
+                data,
+                imagens: imagens.map((imagem) => imagem.arquivo),
+            });
+
+            toast.success("Anúncio publicado com sucesso!");
+            fecharModal();
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Erro ao publicar anúncio."
+            );
+        } finally {
+            setEnviando(false);
+        }
     }
 
     function fecharModal() {
@@ -254,6 +280,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                                 ))}
                             </div>
                         )}
+
                         <ObjectAISuggestion
                             imagem={imagens[0]?.arquivo ?? null}
                             aoAceitarSugestao={(sugestao, categoriaSugerida) => {
@@ -281,8 +308,9 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                         <button
                             type="submit"
                             className="publish-announcement-button"
+                            disabled={enviando}
                         >
-                            Publicar anúncio
+                            {enviando ? "Publicando..." : "Publicar anúncio"}
                         </button>
                     </footer>
                 </form>
