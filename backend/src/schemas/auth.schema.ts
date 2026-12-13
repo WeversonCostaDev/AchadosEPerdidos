@@ -24,7 +24,9 @@ export const senhaSchema = z
     .regex(/[0-9]/, "A senha deve conter ao menos um número.");
 
 export const cadastroSchema = z.object({
-    nomeUsuario: nomeUsuarioSchema,
+    // Opcional e tolerante: é só uma SUGESTÃO. O servidor limpa os caracteres inválidos e,
+    // se faltar ou já existir, gera um nome válido e único (veja auth.service.ts).
+    nomeUsuario: z.string("Nome de usuário inválido.").trim().max(255, "Nome de usuário muito longo.").optional(),
     email: emailSchema,
     senha: senhaSchema,
 }, "Envie os dados do cadastro em formato JSON.");

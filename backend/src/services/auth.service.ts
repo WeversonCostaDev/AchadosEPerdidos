@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import { randomInt } from "node:crypto";
 import { AppError } from "../errors/AppError.js";
 import * as usuarioRepository from "../repositories/usuario.repository.js";
 import type { CadastroInput, LoginInput } from "../schemas/auth.schema.js";
@@ -13,33 +14,66 @@ export const CUSTO_HASH = 10;
 // mesmo assim e o tempo de resposta não revela se o e-mail está cadastrado.
 const HASH_FALSO = bcrypt.hashSync("senha-que-nunca-sera-usada", CUSTO_HASH);
 
-export async function cadastrar(dados: CadastroInput): Promise<UsuarioPublico> {
-    // Verifica os dois campos de uma vez para o front poder mostrar todos os erros juntos
-    const [emailExistente, nomeExistente] = await Promise.all([
-        usuarioRepository.buscarPorEmail(dados.email),
-        usuarioRepository.buscarPorNomeUsuario(dados.nomeUsuario),
-    ]);
+// Transforma qualquer texto (ex.: o começo de um e-mail) em um nome de usuário válido:
+// 3 a 30 caracteres, só letras, números e "_".
+// Ex.: "joao.silva" -> "joao_silva" · "li" -> "usuario_li" · "André" -> "Andre"
+function sanitizarNomeUsuario(texto: string): string {
+    const limpo = texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "") // remove acentos
+        .replace(/[^a-zA-Z0-9_]+/g, "_") // qualquer outro caractere vira "_"
+        .replace(/_+/g, "_")
+        .replace(/^_+|_+$/g, "");
 
-    const conflitos: Record<string, string> = {};
-    if (emailExistente) conflitos.email = "Este e-mail já está cadastrado.";
-    if (nomeExistente) conflitos.nomeUsuario = "Este nome de usuário já está em uso.";
+    const comTamanhoMinimo = limpo.length >= 3 ? limpo : `usuario_${limpo}`.replace(/_+$/, "");
+    return comTamanhoMinimo.slice(0, 30);
+}
 
-    if (Object.keys(conflitos).length > 0) {
-        throw new AppError(409, "Não foi possível concluir o cadastro.", conflitos);
+// Garante um nome de usuário válido e que ninguém usa. Se já existir, acrescenta _2, _3...
+async function gerarNomeUsuarioDisponivel(sugestao: string): Promise<string> {
+    const base = sanitizarNomeUsuario(sugestao);
+
+    if (!(await usuarioRepository.buscarPorNomeUsuario(base))) {
+        return base;
     }
+
+    // deixa espaço para o sufixo, sem passar de 30 caracteres
+    const prefixo = base.slice(0, 24);
+    for (let numero = 2; numero <= 99; numero++) {
+        const candidato = `${prefixo}_${numero}`;
+        if (!(await usuarioRepository.buscarPorNomeUsuario(candidato))) {
+            return candidato;
+        }
+    }
+    return `${prefixo}_${randomInt(1000, 100000)}`;
+}
+
+export async function cadastrar(dados: CadastroInput): Promise<UsuarioPublico> {
+    // O e-mail é o que NÃO pode se repetir: aqui o cadastro é recusado
+    const emailExistente = await usuarioRepository.buscarPorEmail(dados.email);
+    if (emailExistente) {
+        throw new AppError(409, "Não foi possível concluir o cadastro.", {
+            email: "Este e-mail já está cadastrado.",
+        });
+    }
+
+    // O nome de usuário nunca bloqueia o cadastro: o servidor ajusta e o usuário pode
+    // trocá-lo depois em PUT /api/perfil (lá a validação continua rígida).
+    const sugestao = dados.nomeUsuario || dados.email.split("@")[0] || "usuario";
+    const nomeUsuario = await gerarNomeUsuarioDisponivel(sugestao);
 
     const senhaHash = await bcrypt.hash(dados.senha, CUSTO_HASH);
 
     let id: number;
     try {
         id = await usuarioRepository.criar({
-            nomeUsuario: dados.nomeUsuario,
+            nomeUsuario,
             email: dados.email,
             senhaHash,
         });
     } catch (erro) {
-        // Rede de segurança: dois cadastros iguais ao mesmo tempo passam pela
-        // verificação acima, mas o UNIQUE do banco barra o segundo.
+        // Rede de segurança: dois cadastros iguais ao mesmo tempo passam pelas
+        // verificações acima, mas o UNIQUE do banco barra o segundo.
         if (typeof erro === "object" && erro !== null && "code" in erro && erro.code === "ER_DUP_ENTRY") {
             throw new AppError(409, "E-mail ou nome de usuário já cadastrado.");
         }

@@ -3,6 +3,14 @@ import multer from "multer";
 import { ZodError } from "zod";
 import { AppError } from "../errors/AppError.js";
 
+// O front exibe apenas "mensagem". Quando o erro é de um campo específico, usamos o motivo
+// daquele campo como mensagem principal (ex.: "A senha deve ter no mínimo 8 caracteres.").
+// "campos" continua sendo enviado completo para quem quiser mostrar um erro por campo.
+function mensagemPrincipal(mensagemGeral: string, campos: Record<string, string> | undefined): string {
+    const primeiroMotivo = campos ? Object.values(campos)[0] : undefined;
+    return primeiroMotivo ?? mensagemGeral;
+}
+
 // Rota inexistente
 export function rotaNaoEncontrada(_request: Request, response: Response) {
     response.status(404).json({ mensagem: "Rota não encontrada." });
@@ -19,7 +27,7 @@ export function tratarErros(
 ) {
     if (erro instanceof AppError) {
         response.status(erro.status).json({
-            mensagem: erro.message,
+            mensagem: mensagemPrincipal(erro.message, erro.campos),
             ...(erro.campos && { campos: erro.campos }),
         });
         return;
@@ -32,7 +40,7 @@ export function tratarErros(
             // guarda só a primeira mensagem de cada campo
             campos[nome] ??= problema.message;
         }
-        response.status(400).json({ mensagem: "Dados inválidos.", campos });
+        response.status(400).json({ mensagem: mensagemPrincipal("Dados inválidos.", campos), campos });
         return;
     }
 

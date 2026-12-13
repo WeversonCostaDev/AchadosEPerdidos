@@ -9,3 +9,15 @@ export function exigirUsuario(request: Request): UsuarioPublico {
     }
     return request.usuario;
 }
+
+// Converte um parâmetro de rota (ex.: /usuarios/:id) em número inteiro positivo.
+export function lerId(valor: unknown): number {
+    if (typeof valor !== "string" || !/^\d+$/.test(valor)) {
+        throw new AppError(400, "ID inválido.");
+    }
+    const id = Number(valor);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new AppError(400, "ID inválido.");
+    }
+    return id;
+}
