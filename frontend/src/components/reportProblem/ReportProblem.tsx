@@ -3,12 +3,12 @@ import { useState, useEffect } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 
-import { sendReport } from "../../services/reportService";
+import { sendReport, type TipoRelato } from "../../services/reportService";
 
 import "./ReportProblem.css";
 
 function ReportProblem() {
-    const [tipo, setTipo] = useState("bug");
+    const [tipo, setTipo] = useState<TipoRelato>("bug");
     const [titulo, setTitulo] = useState("");
     const [descricao, setDescricao] = useState("");
     const [pagina, setPagina] = useState("");
@@ -145,7 +145,7 @@ function ReportProblem() {
                     <select
                         id="tipo"
                         value={tipo}
-                        onChange={(event) => setTipo(event.target.value)}
+                        onChange={(event) => setTipo(event.target.value as TipoRelato)}
                         disabled={loading}
                     >
                         <option value="bug">Bug ou erro no sistema</option>
@@ -227,7 +227,6 @@ function ReportProblem() {
                     />
 
                     <div className="report-preview-list">
-
                         {anexos.map((arquivo, index) => (
                             <div
                                 className="report-preview"

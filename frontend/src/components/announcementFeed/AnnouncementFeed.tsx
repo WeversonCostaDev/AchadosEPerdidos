@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, PlusCircle } from "lucide-react";
+import { toast } from "sonner";
 
 import CreateAnnouncement from "../createAnnouncement/CreateAnnouncement";
 
@@ -9,40 +10,9 @@ import AnnouncementCard, {
     type TipoAnuncio
 } from "./annoucementCard/AnnouncementCard";
 
-import "./AnnouncementFeed.css";
+import { getAnnouncements } from "../../services/announcementService";
 
-const anuncios: IAnuncio[] = [
-    {
-        id: 1,
-        usuario: "Maria Silva",
-        titulo: "Carteira preta perdida",
-        descricao: "Perdi minha carteira próximo à praça. Contém documentos pessoais.",
-        tipo: "perdido",
-        local: "Centro",
-        data: "10/12/2026",
-        imagem: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=600"
-    },
-    {
-        id: 2,
-        usuario: "João Santos",
-        titulo: "Chaves encontradas",
-        descricao: "Encontrei este molho de chaves próximo ao terminal rodoviário.",
-        tipo: "encontrado",
-        local: "Terminal rodoviário",
-        data: "09/12/2026",
-        imagem: "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=600"
-    },
-    {
-        id: 3,
-        usuario: "Ana Costa",
-        titulo: "Celular perdido",
-        descricao: "Perdi meu celular nas proximidades da praça principal.",
-        tipo: "perdido",
-        local: "Praça principal",
-        data: "08/12/2026",
-        imagem: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"
-    }
-];
+import "./AnnouncementFeed.css";
 
 type FiltroAnuncio = "todos" | TipoAnuncio;
 
@@ -50,6 +20,30 @@ function AnnouncementFeed() {
     const [filtro, setFiltro] = useState<FiltroAnuncio>("todos");
     const [pesquisa, setPesquisa] = useState("");
     const [mostrarModal, setMostrarModal] = useState(false);
+    const [anuncios, setAnuncios] = useState<IAnuncio[]>([]);
+    const [carregando, setCarregando] = useState(true);
+
+    async function carregarAnuncios() {
+        try {
+            setCarregando(true);
+
+            const dados = await getAnnouncements();
+
+            setAnuncios(dados);
+        } catch (error) {
+            const mensagem = error instanceof Error
+                ? error.message
+                : "Erro ao carregar anúncios.";
+
+            toast.error(mensagem);
+        } finally {
+            setCarregando(false);
+        }
+    }
+
+    useEffect(() => {
+        carregarAnuncios();
+    }, []);
 
     const anunciosFiltrados = anuncios.filter((anuncio) => {
         const correspondeTipo =
@@ -115,7 +109,11 @@ function AnnouncementFeed() {
                 </div>
 
                 <div className="announcement-list">
-                    {anunciosFiltrados.length > 0 ? (
+                    {carregando ? (
+                        <p className="announcement-empty">
+                            Carregando publicações...
+                        </p>
+                    ) : anunciosFiltrados.length > 0 ? (
                         anunciosFiltrados.map((anuncio) => (
                             <AnnouncementCard
                                 key={anuncio.id}
@@ -132,7 +130,10 @@ function AnnouncementFeed() {
 
             {mostrarModal && (
                 <CreateAnnouncement
-                    onClose={() => setMostrarModal(false)}
+                    onClose={() => {
+                        setMostrarModal(false);
+                        carregarAnuncios();
+                    }}
                 />
             )}
         </>

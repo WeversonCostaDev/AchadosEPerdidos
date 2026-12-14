@@ -1,14 +1,17 @@
 
 import type { IServiceResponse } from "../types/service";
 
+export type TipoRelato = "bug" | "dificuldade" | "sugestao" | "outro";
+
 export interface IReport {
-    tipo: string;
+    tipo: TipoRelato;
     titulo: string;
     descricao: string;
     pagina?: string;
     anexos?: File[];
 }
 
+// Enviar relato (usuário comum)
 export async function sendReport(
     data: IReport
 ): Promise<IServiceResponse<null>> {

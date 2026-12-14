@@ -106,6 +106,8 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
     }
 
     function fecharModal() {
+        if (enviando) return;
+
         imagens.forEach((imagem) => URL.revokeObjectURL(imagem.preview));
         onClose();
     }

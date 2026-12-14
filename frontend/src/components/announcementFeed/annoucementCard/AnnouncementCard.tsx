@@ -6,13 +6,20 @@ export type TipoAnuncio = "perdido" | "encontrado";
 
 export interface IAnuncio {
     id: number;
-    usuario: string;
-    titulo: string;
-    descricao: string;
     tipo: TipoAnuncio;
+    titulo: string;
+    categoria: string;
+    descricao: string;
     local: string;
     data: string;
-    imagem: string;
+    status: string;
+    criadoEm: string;
+    imagens: string[];
+    autor: {
+        id: number;
+        nomeExibicao: string;
+        avatarUrl: string | null;
+    };
 }
 
 interface IAnnouncementCardProps {
@@ -23,18 +30,20 @@ function AnnouncementCard({ anuncio }: IAnnouncementCardProps) {
     return (
         <article className="announcement-card">
             <div className="announcement-card-header">
-                <span>{anuncio.usuario}</span>
+                <span>{anuncio.autor.nomeExibicao}</span>
 
                 <span className={`announcement-type ${anuncio.tipo}`}>
                     {anuncio.tipo === "perdido" ? "Perdido" : "Encontrado"}
                 </span>
             </div>
 
-            <img
-                className="announcement-image"
-                src={anuncio.imagem}
-                alt={anuncio.titulo}
-            />
+            {anuncio.imagens.length > 0 && (
+                <img
+                    className="announcement-image"
+                    src={anuncio.imagens[0]}
+                    alt={anuncio.titulo}
+                />
+            )}
 
             <div className="announcement-card-content">
                 <h3>{anuncio.titulo}</h3>
