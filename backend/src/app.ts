@@ -5,6 +5,7 @@ import { rotaNaoEncontrada, tratarErros } from "./middlewares/error.middleware.j
 import routes from "./routes/index.js";
 import { PASTA_ANEXOS, URL_ANEXOS } from "./utils/anexos.js";
 import { PASTA_AVATARES, URL_AVATARES } from "./utils/avatar.js";
+import { PASTA_FOTOS, URL_FOTOS } from "./utils/fotos.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ function servirImagens(url: string, pasta: string) {
 
 servirImagens(URL_AVATARES, PASTA_AVATARES); // GET /api/uploads/avatars/<arquivo>
 servirImagens(URL_ANEXOS, PASTA_ANEXOS); //     GET /api/uploads/relatos/<arquivo>
+servirImagens(URL_FOTOS, PASTA_FOTOS); //       GET /api/uploads/anuncios/<arquivo>
 
 // Todas as rotas da API ficam sob o prefixo /api
 app.use("/api", routes);

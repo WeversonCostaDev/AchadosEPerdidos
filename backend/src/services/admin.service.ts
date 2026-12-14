@@ -5,6 +5,8 @@ import * as usuarioRepository from "../repositories/usuario.repository.js";
 import type { FiltroUsuarios } from "../repositories/usuario.repository.js";
 import { paraPublico, type StatusUsuario, type Usuario, type UsuarioPublico } from "../types/usuario.js";
 import { removerArquivoAvatar } from "../utils/avatar.js";
+import * as anuncioRepository from "../repositories/anuncio.repository.js";
+import { removerFotos } from "../utils/fotos.js";
 
 async function carregarUsuario(id: number): Promise<Usuario> {
     const usuario = await usuarioRepository.buscarPorId(id);
@@ -45,11 +47,15 @@ export async function alterarStatusUsuario(id: number, status: StatusUsuario): P
 
 export async function excluirUsuario(id: number): Promise<void> {
     const usuario = await carregarUsuarioComum(id);
+    // O banco apaga os anúncios junto com a conta; guardamos os endereços das fotos antes,
+    // para apagar também os arquivos do disco.
+    const fotosDosAnuncios = await anuncioRepository.listarImagensDoUsuario(id);
 
     await usuarioRepository.excluir(id);
-    // Depois de excluir do banco, apaga também a imagem de avatar (se houver).
+    // Depois de excluir do banco, apaga também a imagem de avatar e as fotos dos anúncios.
     // Os relatos do usuário continuam existindo, sem autor (histórico).
     await removerArquivoAvatar(usuario.avatarUrl);
+    await removerFotos(fotosDosAnuncios);
 }
 
 // Painel de monitoramento do funcionamento da plataforma ("Visão geral").

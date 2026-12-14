@@ -87,3 +87,11 @@ export const receberAnexos = protegerUpload(
     TAMANHO_MAXIMO_ANEXO,
     MAXIMO_ANEXOS,
 );
+
+// Campo "imagens" dos anúncios (até 3 arquivos, até 5 MB cada)
+export const receberImagensAnuncio = protegerUpload(
+    uploadAnexos.array("imagens", MAXIMO_ANEXOS),
+    "imagens",
+    TAMANHO_MAXIMO_ANEXO,
+    MAXIMO_ANEXOS,
+);

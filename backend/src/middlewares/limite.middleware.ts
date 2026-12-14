@@ -76,3 +76,11 @@ export const limitarRelatos = criarLimitador({
     motivo: "Você enviou muitos relatos em pouco tempo.",
     chave: porUsuario,
 });
+
+// Anúncios: 20 por hora por usuário (evita spam no feed)
+export const limitarAnuncios = criarLimitador({
+    janelaMinutos: 60,
+    maximo: 20,
+    motivo: "Você publicou muitos anúncios em pouco tempo.",
+    chave: porUsuario,
+});
