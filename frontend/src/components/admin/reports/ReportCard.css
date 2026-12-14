@@ -1,0 +1,157 @@
+
+.report-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.report-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* Cabeçalho */
+
+.report-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.report-card-header > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.report-card-header h3 {
+    margin: 0;
+    color: #1E293B;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Tipo do relato */
+
+.report-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.report-type-bug {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.report-type-dificuldade {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.report-type-sugestao {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.report-type-outro {
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+/* Status */
+
+.report-status {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.report-status-aberto {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.report-status-em_andamento {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.report-status-resolvido {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+/* Descrição */
+
+.report-description {
+    margin: 0;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Informações inferiores */
+
+.report-card-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.report-card-footer span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748B;
+    font-size: 0.82rem;
+}
+
+.report-card-footer svg {
+    flex-shrink: 0;
+    color: #94A3B8;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+    .report-card {
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .report-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .report-card-header h3 {
+        font-size: 1rem;
+    }
+
+    .report-card-footer {
+        gap: 12px;
+    }
+}

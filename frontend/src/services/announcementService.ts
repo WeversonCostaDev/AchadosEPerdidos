@@ -1,8 +1,10 @@
+
 import type { IServiceResponse } from "../types/service";
+import type { IAnuncio } from "../components/announcementFeed/annoucementCard/AnnouncementCard";
 
 export type TipoAnuncio = "perdido" | "encontrado";
 
-export interface IAnuncio {
+export interface IAnuncioCriacao {
     titulo: string;
     categoria: string;
     descricao: string;
@@ -12,10 +14,26 @@ export interface IAnuncio {
     imagens: File[];
 }
 
+export async function getAnnouncements(): Promise<IAnuncio[]> {
+    const response = await fetch("/api/anuncios");
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensagem || "Erro ao buscar anúncios.");
+    }
+
+    return result.anuncios;
+}
+
 export async function createAnnouncement(
-    anuncio: IAnuncio
+    anuncio: IAnuncioCriacao
 ): Promise<IServiceResponse<null>> {
     const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Você precisa estar autenticado para publicar um anúncio.");
+    }
 
     const formData = new FormData();
 

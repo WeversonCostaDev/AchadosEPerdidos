@@ -1,0 +1,261 @@
+
+.report-details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(15, 23, 42, 0.55);
+}
+
+.report-details-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(15, 23, 42, 0.2);
+}
+
+/* Cabeçalho */
+
+.report-details-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.report-details-header h2 {
+    margin: 0 0 5px;
+    color: #1E293B;
+    font-size: 1.3rem;
+}
+
+.report-details-header p {
+    margin: 0;
+    color: #64748B;
+    font-size: 0.9rem;
+}
+
+.report-details-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: #F1F5F9;
+    color: #475569;
+    cursor: pointer;
+}
+
+.report-details-close:hover {
+    background-color: #E2E8F0;
+}
+
+/* Conteúdo */
+
+.report-details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.report-details-content > h3 {
+    margin: -8px 0 0;
+    color: #1E293B;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.report-details-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.report-details-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748B;
+    font-size: 0.85rem;
+}
+
+/* Seções */
+
+.report-details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.report-details-section h4 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.report-details-section p {
+    margin: 0;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-details-section label {
+    margin-top: 4px;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Imagens */
+
+.report-details-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.report-details-images a {
+    display: block;
+    width: 120px;
+    height: 120px;
+    overflow: hidden;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+.report-details-images img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s;
+}
+
+.report-details-images a:hover img {
+    transform: scale(1.05);
+}
+
+/* Campos de edição */
+
+.report-details-section select,
+.report-details-section textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.report-details-section select:focus,
+.report-details-section textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.report-details-section textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.report-details-section small {
+    align-self: flex-end;
+    color: #94A3B8;
+    font-size: 0.8rem;
+}
+
+/* Rodapé */
+
+.report-details-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 18px 24px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.report-details-footer button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.report-details-cancel {
+    border: 1px solid #CBD5E1;
+    background-color: #FFFFFF;
+    color: #475569;
+}
+
+.report-details-save {
+    border: none;
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+.report-details-footer button:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+.report-details-footer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.report-details-error {
+    padding: 24px;
+    color: #B91C1C;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+    .report-details-overlay {
+        padding: 10px;
+    }
+
+    .report-details-modal {
+        max-height: 95vh;
+    }
+
+    .report-details-header,
+    .report-details-content {
+        padding: 18px;
+    }
+
+    .report-details-footer {
+        flex-direction: column-reverse;
+        padding: 16px 18px;
+    }
+
+    .report-details-footer button {
+        width: 100%;
+    }
+}

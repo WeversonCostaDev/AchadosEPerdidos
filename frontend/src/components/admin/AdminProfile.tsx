@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, Tag, Bug, Flag } from "lucide-react";
+import { LayoutDashboard, Users, Tag, Flag } from "lucide-react";
 
 import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
 import SidebarNavigation from "../sidebarNavigation/SideBarNavigation";
+
+import ReportsManagement from "./reports/ReportsManagement";
 
 import "./AdminProfile.css";
 
@@ -32,7 +34,12 @@ function AdminProfile() {
             id: "ads",
             label: "Anúncios",
             icon: <Tag size={20} />
-        ,}
+        },
+        {
+            id: "reports",
+            label: "Relatos",
+            icon: <Flag size={20} />
+        }
     ];
 
     return (
@@ -44,7 +51,7 @@ function AdminProfile() {
 
                     <div>
                         <h1>Painel administrativo</h1>
-                        <p>Gerencie usuários e anúncios do sistema</p>
+                        <p>Gerencie usuários, anúncios e relatos do sistema</p>
                     </div>
                 </header>
 
@@ -68,6 +75,10 @@ function AdminProfile() {
 
                         {activeItem === "ads" && (
                             <div>Gerenciamento de anúncios</div>
+                        )}
+
+                        {activeItem === "reports" && (
+                            <ReportsManagement />
                         )}
                     </main>
 
