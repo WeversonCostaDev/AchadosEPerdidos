@@ -2,7 +2,7 @@
   "info": {
     "name": "Achados e Perdidos - API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Rotas da API do projeto Achados e Perdidos.\n\nComo usar:\n1. Suba o backend (npm run dev).\n2. Rode as pastas na ordem (0 a 4), uma a uma ou pelo Collection Runner.\n3. Para a pasta 4, crie antes o administrador (npm run seed:admin) e ajuste adminEmail/adminSenha nas variáveis da coleção.\n\nA pasta 'Manual' precisa que você escolha arquivos de imagem.\nTambém pode ser importada no Insomnia (Import > From File)."
+    "description": "Rotas da API do projeto Achados e Perdidos.\n\nComo usar:\n1. Suba o backend (npm run dev).\n2. Rode as pastas na ordem (0 a 5), uma a uma ou pelo Collection Runner.\n3. Para a pasta 5, crie antes o administrador (npm run seed:admin) e ajuste adminEmail/adminSenha nas variáveis da coleção.\n\nA pasta 'Manual' precisa que você escolha arquivos de imagem.\nTambém pode ser importada no Insomnia (Import > From File)."
   },
   "auth": {
     "type": "bearer",
@@ -49,6 +49,14 @@
     },
     {
       "key": "relatoId",
+      "value": ""
+    },
+    {
+      "key": "anuncioId",
+      "value": ""
+    },
+    {
+      "key": "anuncioExcluirId",
       "value": ""
     }
   ],
@@ -772,7 +780,380 @@
       ]
     },
     {
-      "name": "4 - Administração (RF004)",
+      "name": "4 - Anúncios (CRUD)",
+      "item": [
+        {
+          "name": "Publicar anúncio (JSON, sem imagens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"anuncioId\", pm.response.json().anuncio.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"perdido\",\n  \"titulo\": \"Carteira preta\",\n  \"categoria\": \"acessorios\",\n  \"descricao\": \"Perdi minha carteira próximo à praça central.\",\n  \"local\": \"Praça central\",\n  \"data\": \"2026-12-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Para enviar imagens, use o exemplo da pasta 'Manual' (multipart/form-data com o campo 'imagens')."
+          }
+        },
+        {
+          "name": "Listar anúncios (feed público)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Retorna lista paginada\", function () { pm.expect(pm.response.json().anuncios).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios?tipo=perdido&categoria=acessorios&busca=Carteira&pagina=1&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "perdido"
+                },
+                {
+                  "key": "categoria",
+                  "value": "acessorios"
+                },
+                {
+                  "key": "busca",
+                  "value": "Carteira"
+                },
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Listar meus anúncios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ao menos 1 anúncio\", function () { pm.expect(pm.response.json().paginacao.total).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/meus?pagina=1&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "meus"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalhar anúncio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Editar anúncio (parcial)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Local atualizado\", function () { pm.expect(pm.response.json().anuncio.local).to.eql(\"Biblioteca central\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Carteira preta de couro\",\n  \"local\": \"Biblioteca central\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Aceita PUT ou PATCH, em JSON ou multipart/form-data (para enviar novas 'imagens' e/ou 'imagensRemover')."
+          }
+        },
+        {
+          "name": "Marcar anúncio como resolvido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status resolvido\", function () { pm.expect(pm.response.json().anuncio.status).to.eql(\"resolvido\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolvido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reativar anúncio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status ativo\", function () { pm.expect(pm.response.json().anuncio.status).to.eql(\"ativo\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ativo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publicar anúncio para teste de exclusão",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"anuncioExcluirId\", pm.response.json().anuncio.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"encontrado\",\n  \"titulo\": \"Chaves no pátio\",\n  \"categoria\": \"chaves\",\n  \"descricao\": \"Molho com três chaves encontrado no pátio.\",\n  \"local\": \"Pátio principal\",\n  \"data\": \"2026-12-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Excluir anúncio próprio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioExcluirId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioExcluirId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Administração (RF004)",
       "item": [
         {
           "name": "Login do administrador",
@@ -1266,6 +1647,186 @@
           }
         },
         {
+          "name": "Listar anúncios (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/anuncios?pagina=1&limite=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "anuncios"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detalhar anúncio (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/anuncios/{{anuncioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "anuncios",
+                "{{anuncioId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alterar status do anúncio (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/anuncios/{{anuncioId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "anuncios",
+                "{{anuncioId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolvido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Excluir anúncio (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/anuncios/{{anuncioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "anuncios",
+                "{{anuncioId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Excluir usuário de teste",
           "event": [
             {
@@ -1400,6 +1961,124 @@
               ]
             },
             "description": "Até 3 imagens JPG, PNG ou WEBP de até 5 MB cada, todas no campo 'anexos'."
+          }
+        },
+        {
+          "name": "Publicar anúncio com imagens (escolha até 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tipo",
+                  "value": "perdido",
+                  "type": "text"
+                },
+                {
+                  "key": "titulo",
+                  "value": "Mochila azul",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "acessorios",
+                  "type": "text"
+                },
+                {
+                  "key": "descricao",
+                  "value": "Mochila azul com cadernos dentro.",
+                  "type": "text"
+                },
+                {
+                  "key": "local",
+                  "value": "Bloco B",
+                  "type": "text"
+                },
+                {
+                  "key": "data",
+                  "value": "2026-12-10",
+                  "type": "text"
+                },
+                {
+                  "key": "imagens",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Até 3 imagens JPG, PNG ou WEBP de até 5 MB cada, todas no campo 'imagens'."
+          }
+        },
+        {
+          "name": "Editar anúncio com imagens (adicionar e/ou remover)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/anuncios/{{anuncioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "anuncios",
+                "{{anuncioId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "titulo",
+                  "value": "Mochila azul atualizada",
+                  "type": "text"
+                },
+                {
+                  "key": "imagensRemover",
+                  "value": "[]",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "imagens",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Envia novas fotos em 'imagens' e, opcionalmente, ativa 'imagensRemover' com um JSON de URLs a remover (respeitando o total máximo de 3 fotos)."
           }
         }
       ],

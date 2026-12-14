@@ -3,8 +3,13 @@ import {
     alterarStatusUsuarioSchema,
     listarUsuariosQuerySchema,
 } from "../schemas/admin.schema.js";
+import {
+    alterarStatusAnuncioSchema,
+    listarAnunciosAdminQuerySchema,
+} from "../schemas/anuncio.schema.js";
 import { atualizarRelatoSchema, listarRelatosQuerySchema } from "../schemas/relato.schema.js";
 import * as adminService from "../services/admin.service.js";
+import * as anuncioService from "../services/anuncio.service.js";
 import * as relatoService from "../services/relato.service.js";
 import { calcularDeslocamento, montarPaginacao } from "../utils/paginacao.js";
 import { exigirUsuario, lerId } from "../utils/requisicao.js";
@@ -79,4 +84,44 @@ export async function atualizarRelato(request: Request, response: Response) {
     const relato = await relatoService.atualizar(adminId, id, dados);
 
     response.status(200).json({ mensagem: "Relato atualizado com sucesso.", relato });
+}
+
+// GET /api/admin/anuncios?tipo=&categoria=&status=&busca=&usuarioId=&pagina=&limite=
+export async function listarAnuncios(request: Request, response: Response) {
+    const { tipo, categoria, status, busca, usuarioId, pagina, limite } =
+        listarAnunciosAdminQuerySchema.parse(request.query);
+
+    const { itens, total } = await anuncioService.listar({
+        tipo,
+        categoria,
+        status,
+        busca,
+        usuarioId,
+        limite,
+        deslocamento: calcularDeslocamento(pagina, limite),
+    });
+
+    response.status(200).json({ anuncios: itens, paginacao: montarPaginacao(total, pagina, limite) });
+}
+
+// GET /api/admin/anuncios/:id
+export async function obterAnuncio(request: Request, response: Response) {
+    const anuncio = await anuncioService.obter(lerId(request.params.id));
+    response.status(200).json({ anuncio });
+}
+
+// PATCH /api/admin/anuncios/:id/status   { status: "ativo" | "resolvido" }
+export async function alterarStatusAnuncio(request: Request, response: Response) {
+    const id = lerId(request.params.id);
+    const { status } = alterarStatusAnuncioSchema.parse(request.body);
+    const anuncio = await anuncioService.alterarStatus(id, status);
+
+    const mensagem = status === "resolvido" ? "Anúncio marcado como resolvido." : "Anúncio reativado com sucesso.";
+    response.status(200).json({ mensagem, anuncio });
+}
+
+// DELETE /api/admin/anuncios/:id
+export async function excluirAnuncio(request: Request, response: Response) {
+    await anuncioService.excluir(lerId(request.params.id));
+    response.status(200).json({ mensagem: "Anúncio excluído com sucesso." });
 }

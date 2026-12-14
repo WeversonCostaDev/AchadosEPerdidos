@@ -25,6 +25,7 @@ const { pool } = await import("../config/database.js");
 const { criarLimitador } = await import("../middlewares/limite.middleware.js");
 const { removerArquivosAnexos } = await import("../utils/anexos.js");
 const { removerArquivoAvatar } = await import("../utils/avatar.js");
+const { removerFotos } = await import("../utils/fotos.js");
 
 // ---------- utilitários ----------
 
@@ -89,6 +90,17 @@ function formRelato(titulo: string, extras: Record<string, string> = {}) {
     return form;
 }
 
+function formAnuncio(titulo: string, extras: Record<string, string> = {}) {
+    const form = new FormData();
+    form.append("tipo", extras.tipo ?? "perdido");
+    form.append("titulo", `Teste ${rodada} ${titulo}`);
+    form.append("categoria", extras.categoria ?? "acessorios");
+    form.append("descricao", extras.descricao ?? "Objeto perdido durante o teste automatizado.");
+    form.append("local", extras.local ?? "Praça central");
+    form.append("data", extras.data ?? "2026-12-10");
+    return form;
+}
+
 // Cadastra como o front faz (nomeUsuario = parte do e-mail antes do @) e já faz login
 async function criarConta(nome: string, dominio = "teste.local") {
     const enderecoEmail = email(nome, dominio);
@@ -114,12 +126,18 @@ async function limparDados() {
         `SELECT a.arquivo_url FROM relato_anexos a JOIN relatos r ON r.id = a.relato_id WHERE r.titulo LIKE ?`,
         [`Teste ${rodada}%`],
     );
+    const [fotos] = await pool.query<RowDataPacket[]>(
+        `SELECT i.arquivo_url FROM anuncio_imagens i JOIN anuncios a ON a.id = i.anuncio_id WHERE a.titulo LIKE ?`,
+        [`Teste ${rodada}%`],
+    );
 
     await removerArquivosAnexos(anexos.map((linha) => String(linha.arquivo_url)));
+    await removerFotos(fotos.map((linha) => String(linha.arquivo_url)));
     for (const usuario of usuarios) {
         await removerArquivoAvatar(usuario.avatar_url as string | null);
     }
 
+    await pool.query("DELETE FROM anuncios WHERE titulo LIKE ?", [`Teste ${rodada}%`]); // fotos saem em cascata
     await pool.query("DELETE FROM relatos WHERE titulo LIKE ?", [`Teste ${rodada}%`]); // anexos saem em cascata
     await pool.query("DELETE FROM usuarios WHERE email LIKE ?", [padraoEmail]);
 }
@@ -133,6 +151,8 @@ describe("API Achados e Perdidos", () => {
     let joao: Conta;
     let admin: Conta;
     let relatoId = 0;
+    let anuncioMariaId = 0;
+    let anuncioAdminAlvoId = 0;
 
     before(async () => {
         servidor = app.listen(0);
@@ -396,6 +416,256 @@ describe("API Achados e Perdidos", () => {
         });
     });
 
+    describe("Anúncios (CRUD)", () => {
+        let anuncioComImagensId = 0;
+        let primeiraImagemUrl = "";
+        let segundaImagemUrl = "";
+
+        it("publica anúncio com 2 imagens, como o formulário do front", async () => {
+            const form = formAnuncio("Carteira preta", {
+                tipo: "perdido",
+                categoria: "acessorios",
+                local: "Praça central",
+                data: "2026-12-10",
+            });
+            imagem("imagens", PNG, "foto1.png", "image/png", form);
+            imagem("imagens", JPG, "foto2.jpg", "image/jpeg", form);
+
+            const { status, corpo } = await chamar("POST", "/api/anuncios", { token: maria.token, form });
+            assert.equal(status, 201);
+            assert.equal(corpo.anuncio.tipo, "perdido");
+            assert.equal(corpo.anuncio.categoria, "acessorios");
+            assert.equal(corpo.anuncio.status, "ativo");
+            assert.equal(corpo.anuncio.data, "2026-12-10");
+            assert.equal(corpo.anuncio.imagens.length, 2);
+            assert.equal(corpo.anuncio.autor.id, maria.id);
+            assert.equal(corpo.anuncio.autor.nomeExibicao, "Maria");
+            assert.equal("email" in corpo.anuncio.autor, false);
+            assert.equal("telefone" in corpo.anuncio.autor, false);
+            assert.ok(corpo.anuncio.atualizadoEm);
+
+            anuncioComImagensId = corpo.anuncio.id as number;
+            anuncioMariaId = anuncioComImagensId;
+            primeiraImagemUrl = corpo.anuncio.imagens[0] as string;
+            segundaImagemUrl = corpo.anuncio.imagens[1] as string;
+
+            const arquivo = await fetch(base + primeiraImagemUrl);
+            assert.equal(arquivo.status, 200);
+        });
+
+        it("publica anúncio sem imagens e recusa publicação sem login ou com dados inválidos", async () => {
+            const semImagem = await chamar("POST", "/api/anuncios", {
+                token: joao.token,
+                form: formAnuncio("Chaves no terminal", {
+                    tipo: "encontrado",
+                    categoria: "chaves",
+                    local: "Terminal rodoviário",
+                }),
+            });
+            assert.equal(semImagem.status, 201);
+            assert.deepEqual(semImagem.corpo.anuncio.imagens, []);
+            anuncioAdminAlvoId = semImagem.corpo.anuncio.id as number;
+
+            assert.equal((await chamar("POST", "/api/anuncios", { form: formAnuncio("Sem login") })).status, 401);
+
+            const quatro = formAnuncio("Quatro fotos");
+            for (const nome of ["1", "2", "3", "4"]) imagem("imagens", PNG, `${nome}.png`, "image/png", quatro);
+            assert.equal((await chamar("POST", "/api/anuncios", { token: maria.token, form: quatro })).status, 400);
+
+            const falso = imagem("imagens", TEXTO_FALSO, "x.png", "image/png", formAnuncio("Falso"));
+            assert.equal((await chamar("POST", "/api/anuncios", { token: maria.token, form: falso })).status, 400);
+
+            assert.equal(
+                (await chamar("POST", "/api/anuncios", { token: maria.token, form: formAnuncio("Tipo", { tipo: "roubado" }) })).status,
+                400,
+            );
+            assert.equal(
+                (await chamar("POST", "/api/anuncios", { token: maria.token, form: formAnuncio("Cat", { categoria: "carro" }) })).status,
+                400,
+            );
+            assert.equal(
+                (await chamar("POST", "/api/anuncios", { token: maria.token, form: formAnuncio("Futuro", { data: "2099-01-01" }) })).status,
+                400,
+            );
+            assert.equal(
+                (await chamar("POST", "/api/anuncios", { token: maria.token, form: formAnuncio("Invalida", { data: "2026-02-31" }) })).status,
+                400,
+            );
+        });
+
+        it("GET /api/anuncios lista feed público com filtros, busca e parâmetros vazios", async () => {
+            const publico = await chamar("GET", `/api/anuncios?busca=${rodada}&tipo=perdido&categoria=acessorios`);
+            assert.equal(publico.status, 200);
+            assert.equal(publico.corpo.anuncios.length, 1);
+            assert.equal(publico.corpo.anuncios[0].id, anuncioComImagensId);
+
+            const vazios = await chamar("GET", "/api/anuncios?tipo=&categoria=&busca=&pagina=&limite=");
+            assert.equal(vazios.status, 200);
+
+            const sqli = await chamar("GET", `/api/anuncios?busca=${encodeURIComponent("' OR 1=1 -- ")}`);
+            assert.equal(sqli.status, 200);
+            assert.equal(sqli.corpo.anuncios.length, 0);
+        });
+
+        it("GET /api/anuncios/:id devolve detalhe público e valida ID", async () => {
+            const detalhe = await chamar("GET", `/api/anuncios/${anuncioComImagensId}`);
+            assert.equal(detalhe.status, 200);
+            assert.equal(detalhe.corpo.anuncio.id, anuncioComImagensId);
+            assert.equal(detalhe.corpo.anuncio.imagens.length, 2);
+
+            assert.equal((await chamar("GET", "/api/anuncios/abc")).status, 400);
+            assert.equal((await chamar("GET", "/api/anuncios/999999999")).status, 404);
+        });
+
+        it("GET /api/anuncios/meus exige login e lista apenas anúncios do usuário", async () => {
+            assert.equal((await chamar("GET", "/api/anuncios/meus")).status, 401);
+
+            const daMaria = await chamar("GET", "/api/anuncios/meus", { token: maria.token });
+            assert.equal(daMaria.status, 200);
+            assert.equal(daMaria.corpo.paginacao.total, 1);
+            assert.equal(daMaria.corpo.anuncios[0].id, anuncioComImagensId);
+
+            const doJoao = await chamar("GET", "/api/anuncios/meus?tipo=encontrado&status=ativo", { token: joao.token });
+            assert.equal(doJoao.status, 200);
+            assert.equal(doJoao.corpo.paginacao.total, 1);
+            assert.equal(doJoao.corpo.anuncios[0].id, anuncioAdminAlvoId);
+        });
+
+        it("PUT e PATCH /api/anuncios/:id editam campos e gerenciam imagens respeitando dono e limite de 3", async () => {
+            // Outro usuário não pode editar
+            const intruso = await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}`, {
+                token: joao.token,
+                json: { titulo: "Tentativa indevida" },
+            });
+            assert.equal(intruso.status, 403);
+
+            // Corpo vazio sem arquivos dá 400
+            assert.equal(
+                (await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}`, { token: maria.token, json: {} })).status,
+                400,
+            );
+
+            // Edição parcial em JSON preserva os demais campos e imagens
+            const patchJson = await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}`, {
+                token: maria.token,
+                json: { local: "Biblioteca central" },
+            });
+            assert.equal(patchJson.status, 200);
+            assert.equal(patchJson.corpo.anuncio.local, "Biblioteca central");
+            assert.equal(patchJson.corpo.anuncio.categoria, "acessorios");
+            assert.equal(patchJson.corpo.anuncio.imagens.length, 2);
+
+            // Tentar ultrapassar 3 imagens (já tem 2, enviar +2) dá 400
+            const excesso = new FormData();
+            imagem("imagens", PNG, "extra1.png", "image/png", excesso);
+            imagem("imagens", PNG, "extra2.png", "image/png", excesso);
+            assert.equal(
+                (await chamar("PUT", `/api/anuncios/${anuncioComImagensId}`, { token: maria.token, form: excesso })).status,
+                400,
+            );
+
+            // Tentar remover imagem que não pertence ao anúncio dá 400
+            assert.equal(
+                (
+                    await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}`, {
+                        token: maria.token,
+                        json: { imagensRemover: ["/api/uploads/anuncios/nao-existe.png"] },
+                    })
+                ).status,
+                400,
+            );
+
+            // Multipart: remove 1 imagem antiga e envia 2 novas -> fica com 3 no total
+            const edicaoMultipart = new FormData();
+            edicaoMultipart.append("titulo", `Teste ${rodada} Carteira editada`);
+            edicaoMultipart.append("imagensRemover", JSON.stringify([primeiraImagemUrl]));
+            imagem("imagens", PNG, "nova1.png", "image/png", edicaoMultipart);
+            imagem("imagens", JPG, "nova2.jpg", "image/jpeg", edicaoMultipart);
+
+            const putMultipart = await chamar("PUT", `/api/anuncios/${anuncioComImagensId}`, {
+                token: maria.token,
+                form: edicaoMultipart,
+            });
+            assert.equal(putMultipart.status, 200);
+            assert.equal(putMultipart.corpo.anuncio.titulo, `Teste ${rodada} Carteira editada`);
+            assert.equal(putMultipart.corpo.anuncio.imagens.length, 3);
+            assert.equal(putMultipart.corpo.anuncio.imagens.includes(primeiraImagemUrl), false);
+            assert.equal(putMultipart.corpo.anuncio.imagens.includes(segundaImagemUrl), true);
+
+            // Foto removida foi apagada do disco
+            assert.equal((await fetch(base + primeiraImagemUrl)).status, 404);
+            // Nova foto está acessível
+            const novaUrl = putMultipart.corpo.anuncio.imagens.find((url: string) => url !== segundaImagemUrl) as string;
+            assert.equal((await fetch(base + novaUrl)).status, 200);
+        });
+
+        it("PATCH /api/anuncios/:id/status alterna ativo/resolvido e atualiza visibilidade no feed", async () => {
+            assert.equal(
+                (
+                    await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}/status`, {
+                        token: joao.token,
+                        json: { status: "resolvido" },
+                    })
+                ).status,
+                403,
+            );
+            assert.equal(
+                (
+                    await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}/status`, {
+                        token: maria.token,
+                        json: { status: "arquivado" },
+                    })
+                ).status,
+                400,
+            );
+
+            const resolvido = await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}/status`, {
+                token: maria.token,
+                json: { status: "resolvido" },
+            });
+            assert.equal(resolvido.status, 200);
+            assert.equal(resolvido.corpo.anuncio.status, "resolvido");
+
+            // Sai do feed público, mas continua em /meus e no detalhe /:id
+            const feed = await chamar("GET", `/api/anuncios?busca=${rodada}&tipo=perdido`);
+            assert.equal(feed.corpo.anuncios.length, 0);
+
+            const meusResolvidos = await chamar("GET", "/api/anuncios/meus?status=resolvido", { token: maria.token });
+            assert.equal(meusResolvidos.corpo.paginacao.total, 1);
+
+            const detalheResolvido = await chamar("GET", `/api/anuncios/${anuncioComImagensId}`);
+            assert.equal(detalheResolvido.status, 200);
+            assert.equal(detalheResolvido.corpo.anuncio.status, "resolvido");
+
+            // Reativa para aparecer novamente no feed
+            const reativado = await chamar("PATCH", `/api/anuncios/${anuncioComImagensId}/status`, {
+                token: maria.token,
+                json: { status: "ativo" },
+            });
+            assert.equal(reativado.status, 200);
+            assert.equal(reativado.corpo.anuncio.status, "ativo");
+        });
+
+        it("DELETE /api/anuncios/:id só permite ao autor e apaga as fotos do disco", async () => {
+            // Cria anúncio descartável da Maria com 1 foto
+            const form = formAnuncio("Guarda-chuva descartavel");
+            imagem("imagens", PNG, "guarda.png", "image/png", form);
+            const criado = await chamar("POST", "/api/anuncios", { token: maria.token, form });
+            assert.equal(criado.status, 201);
+            const idDescartavel = criado.corpo.anuncio.id as number;
+            const fotoUrl = criado.corpo.anuncio.imagens[0] as string;
+
+            // João não pode excluir anúncio da Maria
+            assert.equal((await chamar("DELETE", `/api/anuncios/${idDescartavel}`, { token: joao.token })).status, 403);
+
+            // Maria exclui
+            const excluido = await chamar("DELETE", `/api/anuncios/${idDescartavel}`, { token: maria.token });
+            assert.equal(excluido.status, 200);
+            assert.equal((await chamar("GET", `/api/anuncios/${idDescartavel}`)).status, 404);
+            assert.equal((await fetch(base + fotoUrl)).status, 404);
+        });
+    });
+
     describe("RF004 - Administração", () => {
         before(async () => {
             admin = await criarConta("admin.chefe");
@@ -403,7 +673,7 @@ describe("API Achados e Perdidos", () => {
         });
 
         it("usuário comum e visitante não acessam /api/admin", async () => {
-            for (const rota of ["/api/admin/status", "/api/admin/usuarios", "/api/admin/relatos"]) {
+            for (const rota of ["/api/admin/status", "/api/admin/usuarios", "/api/admin/relatos", "/api/admin/anuncios"]) {
                 assert.equal((await chamar("GET", rota)).status, 401, `${rota} sem token`);
                 assert.equal((await chamar("GET", rota, { token: maria.token })).status, 403, `${rota} como comum`);
             }
@@ -417,6 +687,8 @@ describe("API Achados e Perdidos", () => {
             assert.ok(corpo.usuarios.total >= 3);
             assert.ok(corpo.usuarios.admins >= 1);
             assert.ok(corpo.relatos.abertos >= 2);
+            assert.ok(corpo.anuncios.total >= 2);
+            assert.ok(corpo.anuncios.ativos >= 2);
         });
 
         it("lista usuários com busca e paginação, sem hash de senha", async () => {
@@ -464,6 +736,12 @@ describe("API Achados e Perdidos", () => {
 
             assert.equal((await chamar("GET", "/api/auth/me", { token: maria.token })).status, 403);
             assert.equal((await chamar("POST", "/api/auth/login", { json: { email: maria.email, senha: SENHA } })).status, 403);
+            // Anúncios de conta bloqueada saem do feed público, mas continuam visíveis ao admin
+            const feedBloqueado = await chamar("GET", `/api/anuncios?busca=${rodada}&tipo=perdido`);
+            assert.equal(feedBloqueado.corpo.anuncios.length, 0);
+            const adminBloqueado = await chamar("GET", `/api/admin/anuncios?usuarioId=${maria.id}`, { token: admin.token });
+            assert.equal(adminBloqueado.status, 200);
+            assert.equal(adminBloqueado.corpo.paginacao.total, 1);
 
             const reativacao = await chamar("PATCH", `/api/admin/usuarios/${maria.id}/status`, {
                 token: admin.token,
@@ -471,6 +749,8 @@ describe("API Achados e Perdidos", () => {
             });
             assert.equal(reativacao.status, 200);
             assert.equal((await chamar("GET", "/api/auth/me", { token: maria.token })).status, 200);
+            const feedReativado = await chamar("GET", `/api/anuncios?busca=${rodada}&tipo=perdido`);
+            assert.equal(feedReativado.corpo.anuncios.length, 1);
         });
 
         it("admin não bloqueia nem exclui administradores (nem a si mesmo)", async () => {
@@ -521,6 +801,30 @@ describe("API Achados e Perdidos", () => {
                 (await chamar("PATCH", "/api/admin/relatos/999999999", { token: admin.token, json: { status: "resolvido" } })).status,
                 404,
             );
+        });
+
+        it("admin lista, detalha, altera status e exclui anúncios", async () => {
+            const lista = await chamar("GET", `/api/admin/anuncios?busca=${rodada}&status=&tipo=&categoria=&usuarioId=`, {
+                token: admin.token,
+            });
+            assert.equal(lista.status, 200);
+            assert.equal(lista.corpo.paginacao.total, 2);
+
+            const detalhe = await chamar("GET", `/api/admin/anuncios/${anuncioMariaId}`, { token: admin.token });
+            assert.equal(detalhe.status, 200);
+            assert.equal(detalhe.corpo.anuncio.id, anuncioMariaId);
+
+            const resolver = await chamar("PATCH", `/api/admin/anuncios/${anuncioMariaId}/status`, {
+                token: admin.token,
+                json: { status: "resolvido" },
+            });
+            assert.equal(resolver.status, 200);
+            assert.equal(resolver.corpo.anuncio.status, "resolvido");
+
+            const excluir = await chamar("DELETE", `/api/admin/anuncios/${anuncioAdminAlvoId}`, { token: admin.token });
+            assert.equal(excluir.status, 200);
+            assert.equal((await chamar("GET", `/api/admin/anuncios/${anuncioAdminAlvoId}`, { token: admin.token })).status, 404);
+            assert.equal((await chamar("DELETE", "/api/admin/anuncios/999999999", { token: admin.token })).status, 404);
         });
 
         it("excluir uma conta mantém os relatos dela, sem autor", async () => {

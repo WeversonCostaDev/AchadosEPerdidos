@@ -64,9 +64,10 @@ export async function statusDoSistema() {
     await pool.query("SELECT 1");
     const latenciaMs = Math.round(performance.now() - inicioConsulta);
 
-    const [usuarios, relatos] = await Promise.all([
+    const [usuarios, relatos, anuncios] = await Promise.all([
         usuarioRepository.resumir(),
         relatoRepository.resumir(),
+        anuncioRepository.resumir(),
     ]);
 
     return {
@@ -80,6 +81,7 @@ export async function statusDoSistema() {
         banco: { status: "conectado", latenciaMs },
         usuarios,
         relatos,
+        anuncios,
         verificadoEm: new Date().toISOString(),
     };
 }

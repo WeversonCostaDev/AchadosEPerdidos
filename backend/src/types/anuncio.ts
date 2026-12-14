@@ -13,8 +13,9 @@ export interface Anuncio {
     data: string;
     status: StatusAnuncio;
     criadoEm: Date;
+    atualizadoEm: Date;
     // endereços das fotos (ex.: /api/uploads/anuncios/<arquivo>)
     imagens: string[];
-    // só dados que podem ser públicos (o feed é visível a visitantes): sem e-mail
+    // só dados que podem ser públicos (o feed é visível a visitantes): sem e-mail nem telefone
     autor: { id: number; nomeExibicao: string; avatarUrl: string | null };
 }

@@ -1,10 +1,14 @@
 import { Router } from "express";
 import {
+    alterarStatusAnuncio,
     alterarStatusUsuario,
     atualizarRelato,
+    excluirAnuncio,
     excluirUsuario,
+    listarAnuncios,
     listarRelatos,
     listarUsuarios,
+    obterAnuncio,
     obterRelato,
     obterUsuario,
     statusDoSistema,
@@ -27,5 +31,10 @@ router.delete("/usuarios/:id", excluirUsuario);
 router.get("/relatos", listarRelatos);
 router.get("/relatos/:id", obterRelato);
 router.patch("/relatos/:id", atualizarRelato);
+
+router.get("/anuncios", listarAnuncios);
+router.get("/anuncios/:id", obterAnuncio);
+router.patch("/anuncios/:id/status", alterarStatusAnuncio);
+router.delete("/anuncios/:id", excluirAnuncio);
 
 export default router;
