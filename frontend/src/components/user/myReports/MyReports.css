@@ -1,0 +1,94 @@
+
+.my-reports {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+.my-reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.my-reports-header h2 {
+    margin: 0 0 6px;
+    color: #1E293B;
+    font-size: 1.4rem;
+}
+
+.my-reports-header p {
+    margin: 0;
+    color: #64748B;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.my-reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.my-reports-empty,
+.my-reports-list > p {
+    margin: 0;
+    padding: 24px;
+    border: 1px dashed #CBD5E1;
+    border-radius: 10px;
+    color: #64748B;
+    background-color: #F8FAFC;
+    text-align: center;
+}
+
+.my-reports-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    background-color: #FEF2F2;
+    color: #B91C1C;
+}
+
+.my-reports-error p {
+    margin: 0;
+}
+
+.my-reports-error button {
+    padding: 8px 14px;
+    border: 1px solid #FCA5A5;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #B91C1C;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.my-reports-error button:hover {
+    background-color: #FEE2E2;
+}
+
+@media (max-width: 600px) {
+    .my-reports {
+        gap: 20px;
+    }
+
+    .my-reports-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .my-reports-header p {
+        font-size: 0.875rem;
+    }
+
+    .my-reports-error {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

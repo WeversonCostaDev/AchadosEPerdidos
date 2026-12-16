@@ -1,9 +1,9 @@
-import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
-import { UserUpdate } from "../../services/userService";
+import { useAuthenticatedUser } from "../../../hooks/useAuthenticatedUser";
+import { UserUpdate } from "../../../services/userService";
 import "./EditUserProfile.css";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import type { AtualizarPerfilInput } from "../../types/user";
+import type { AtualizarPerfilInput } from "../../../types/user";
 
 interface IEditUserProfile{
     onBack: () => void;

@@ -1,9 +1,9 @@
 import { useState} from "react";
-import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
+import { useAuthenticatedUser } from "../../../hooks/useAuthenticatedUser";
 import EditUserProfile from "./EditUserProfile";
 import ProfileHeader from "./ProfileHeader";
 import UserInfo from "./UserInfo";
-import { formatUserData } from "../../Utils/formatUserData";
+import { formatUserData } from "../../../Utils/formatUserData";
 
 import "./Profile.css";
 

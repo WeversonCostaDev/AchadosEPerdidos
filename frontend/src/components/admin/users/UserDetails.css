@@ -1,0 +1,226 @@
+
+.user-details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.user-details-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+/* Cabeçalho */
+
+.user-details-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.user-details-header h2 {
+    margin: 0 0 6px;
+    color: #1E293B;
+    font-size: 1.3rem;
+}
+
+.user-details-header p {
+    margin: 0;
+    color: #64748B;
+    font-size: 0.9rem;
+}
+
+.user-details-header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748B;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.user-details-header button:hover {
+    background: #F1F5F9;
+    color: #1E293B;
+}
+
+/* Perfil */
+
+.user-details-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #F8FAFC;
+}
+
+.user-details-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+}
+
+.user-details-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-details-profile h3 {
+    margin: 0 0 5px;
+    color: #1E293B;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+}
+
+.user-details-profile span {
+    color: #64748B;
+    font-size: 0.85rem;
+}
+
+/* Informações */
+
+.user-details-information {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.user-details-information > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #64748B;
+}
+
+.user-details-information svg {
+    flex-shrink: 0;
+    color: var(--color-primary, #2563EB);
+}
+
+.user-details-information span {
+    color: #334155;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* Ações */
+
+.user-details-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.user-details-actions button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.user-details-close {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.user-details-close:hover {
+    background: #E2E8F0;
+}
+
+.user-details-block {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.user-details-block:hover {
+    background: #FECACA;
+}
+
+.user-details-activate {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.user-details-activate:hover {
+    background: #BBF7D0;
+}
+
+.user-details-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsividade */
+
+@media (max-width: 480px) {
+    .user-details-overlay {
+        padding: 12px;
+    }
+
+    .user-details-modal {
+        gap: 20px;
+        padding: 18px;
+    }
+
+    .user-details-profile {
+        padding: 14px;
+    }
+
+    .user-details-actions {
+        flex-direction: column-reverse;
+    }
+
+    .user-details-actions button {
+        width: 100%;
+    }
+}
+.user-details-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.user-details-delete:hover {
+    background: #FECACA;
+}

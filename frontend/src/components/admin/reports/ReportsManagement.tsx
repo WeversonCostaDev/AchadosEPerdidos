@@ -8,6 +8,7 @@ import {
 } from "../../../services/adminService";
 
 import type { TipoRelato } from "../../../services/reportService";
+import Pagination from "../../pagination/Pagination";
 
 import ReportCard from "./ReportCard";
 import ReportDetails from "./ReportDetails";
@@ -159,30 +160,12 @@ function ReportsManagement() {
             </div>
 
             {!loading && !erro && relatos.length > 0 && (
-                <div className="reports-pagination">
-
-                    <button
-                        type="button"
-                        disabled={pagina <= 1}
-                        onClick={() => setPagina((atual) => atual - 1)}
-                    >
-                        Anterior
-                    </button>
-
-                    <span>
-                        Página {pagina} de {totalPaginas}
-                    </span>
-
-                    <button
-                        type="button"
-                        disabled={pagina >= totalPaginas}
-                        onClick={() => setPagina((atual) => atual + 1)}
-                    >
-                        Próxima
-                    </button>
-
-                </div>
-            )}
+            <Pagination
+                paginaAtual={pagina}
+                totalPaginas={totalPaginas}
+                aoMudarPagina={setPagina}
+            />
+        )}
 
             {relatoSelecionado !== null && (
                 <ReportDetails

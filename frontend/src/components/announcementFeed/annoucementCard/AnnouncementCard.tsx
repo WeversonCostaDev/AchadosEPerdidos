@@ -24,11 +24,15 @@ export interface IAnuncio {
 
 interface IAnnouncementCardProps {
     anuncio: IAnuncio;
+    modo?: "feed" | "gerenciamento";
 }
 
-function AnnouncementCard({ anuncio }: IAnnouncementCardProps) {
+function AnnouncementCard({
+    anuncio,
+    modo = "feed"
+}: IAnnouncementCardProps) {
     return (
-        <article className="announcement-card">
+        <article className={`announcement-card ${modo}`}>
             <div className="announcement-card-header">
                 <span>{anuncio.autor.nomeExibicao}</span>
 

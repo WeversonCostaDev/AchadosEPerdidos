@@ -3,6 +3,7 @@ import type { IServiceResponse } from "../types/service";
 import type { IAnuncio } from "../components/announcementFeed/annoucementCard/AnnouncementCard";
 
 export type TipoAnuncio = "perdido" | "encontrado";
+export type StatusAnuncio = "ativo" | "resolvido";
 
 export interface IAnuncioCriacao {
     titulo: string;
@@ -14,16 +15,101 @@ export interface IAnuncioCriacao {
     imagens: File[];
 }
 
-export async function getAnnouncements(): Promise<IAnuncio[]> {
-    const response = await fetch("/api/anuncios");
+export interface IFiltrosMeusAnuncios {
+    tipo?: TipoAnuncio;
+    categoria?: string;
+    status?: StatusAnuncio;
+    busca?: string;
+}
 
+export interface IPaginacaoAnuncios {
+    pagina: number;
+    limite: number;
+    total: number;
+    totalPaginas: number;
+}
+
+export interface IListarAnunciosResponse {
+    anuncios: IAnuncio[];
+    paginacao: IPaginacaoAnuncios;
+}
+
+export async function getAnnouncements(
+    pagina = 1,
+    limite = 10,
+    filtros?: {
+        tipo?: TipoAnuncio;
+        categoria?: string;
+        busca?: string;
+    }
+): Promise<IListarAnunciosResponse> {
+    const parametros = new URLSearchParams({
+        pagina: String(pagina),
+        limite: String(limite),
+    });
+
+    if (filtros?.tipo) parametros.append("tipo", filtros.tipo);
+    if (filtros?.categoria) parametros.append("categoria", filtros.categoria);
+    if (filtros?.busca) parametros.append("busca", filtros.busca);
+
+    const response = await fetch(`/api/anuncios?${parametros.toString()}`);
     const result = await response.json();
 
     if (!response.ok) {
         throw new Error(result.mensagem || "Erro ao buscar anúncios.");
     }
 
-    return result.anuncios;
+    return result;
+}
+
+export async function getMyAnnouncements(
+    pagina = 1,
+    limite = 10,
+    filtros?: IFiltrosMeusAnuncios
+): Promise<IListarAnunciosResponse> {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Você precisa estar autenticado.");
+    }
+
+    const parametros = new URLSearchParams({
+        pagina: String(pagina),
+        limite: String(limite),
+    });
+
+    if (filtros?.tipo) {
+        parametros.append("tipo", filtros.tipo);
+    }
+
+    if (filtros?.categoria) {
+        parametros.append("categoria", filtros.categoria);
+    }
+
+    if (filtros?.status) {
+        parametros.append("status", filtros.status);
+    }
+
+    if (filtros?.busca) {
+        parametros.append("busca", filtros.busca);
+    }
+
+    const response = await fetch(
+        `/api/anuncios/meus?${parametros.toString()}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensagem || "Erro ao buscar seus anúncios.");
+    }
+
+    return result;
 }
 
 export async function createAnnouncement(

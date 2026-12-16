@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useAuthenticatedUser } from "../hooks/useAuthenticatedUser";
 import { useNavigate } from "react-router-dom";
@@ -8,23 +9,26 @@ import {
     ClipboardList,
     ShieldCheck,
     MessageSquareWarning,
+    MessageSquareText
 } from "lucide-react";
 
-import Profile from "../components/userProfile/Profile";
+import Profile from "../components/user/userProfile/Profile";
 import SidebarNavigation from "../components/sidebarNavigation/SideBarNavigation";
 import ReportProblem from "../components/reportProblem/ReportProblem";
+import MyReports from "../components/user/myReports/MyReports";
+import MyAnnouncements from "../components/user/myAnnoucements/MyAnnouncements";
 
 import "./Account.css";
 
 function Account() {
     const [activeItem, setActiveItem] = useState("profile");
-    const {onLogout} = useAuthenticatedUser();
-    const navigate = useNavigate(); 
+    const { onLogout } = useAuthenticatedUser();
+    const navigate = useNavigate();
 
     const handleLogout = () => {
         onLogout();
         navigate("/");
-    }
+    };
 
     const navigationItems = [
         {
@@ -50,7 +54,12 @@ function Account() {
         {
             id: "report",
             label: "Relatar um problema",
-            icon: <MessageSquareWarning size={20}/>
+            icon: <MessageSquareWarning size={20} />
+        },
+        {
+            id: "myReports",
+            label: "Meus relatos",
+            icon: <MessageSquareText size={20} />
         }
     ];
 
@@ -79,13 +88,15 @@ function Account() {
                     <main className="account-main">
                         {activeItem === "profile" && <Profile />}
 
-                        {activeItem === "ads" && <div>Meus anúncios</div>}
+                        {activeItem === "ads" && <MyAnnouncements/>}
 
                         {activeItem === "requests" && <div>Minhas solicitações</div>}
 
                         {activeItem === "security" && <div>Segurança</div>}
 
-                        {activeItem === "report" && <ReportProblem/>}
+                        {activeItem === "report" && <ReportProblem />}
+
+                        {activeItem === "myReports" && <MyReports />}
                     </main>
 
                 </div>

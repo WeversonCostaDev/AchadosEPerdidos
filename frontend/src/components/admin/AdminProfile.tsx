@@ -7,6 +7,8 @@ import SidebarNavigation from "../sidebarNavigation/SideBarNavigation";
 
 import ReportsManagement from "./reports/ReportsManagement";
 
+import UsersManagement from "./users/UserManagement";
+
 import "./AdminProfile.css";
 
 function AdminProfile() {
@@ -70,7 +72,7 @@ function AdminProfile() {
                         )}
 
                         {activeItem === "users" && (
-                            <div>Gerenciamento de usuários</div>
+                            <UsersManagement/>
                         )}
 
                         {activeItem === "ads" && (

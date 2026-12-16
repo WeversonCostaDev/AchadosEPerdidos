@@ -1,0 +1,125 @@
+
+.users-management {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+.users-management-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.users-management-header h2 {
+    margin: 0 0 6px;
+    color: var(--color-text, #1E293B);
+    font-size: 1.5rem;
+}
+
+.users-management-header p {
+    margin: 0;
+    color: #64748B;
+    font-size: 0.95rem;
+}
+
+/* FILTROS */
+
+.users-filters {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) 180px 200px;
+    gap: 12px;
+    width: 100%;
+}
+
+.users-filters input,
+.users-filters select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #1E293B;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.users-filters input::placeholder {
+    color: #94A3B8;
+}
+
+.users-filters input:focus,
+.users-filters select:focus {
+    border-color: var(--color-primary, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* LISTAGEM PROVISÓRIA */
+
+.users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.users-list > div {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+}
+
+.users-list p {
+    margin: 0;
+    color: #334155;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.users-list p:first-child {
+    font-weight: 600;
+    color: #1E293B;
+}
+
+/* ESTADOS */
+
+.users-error {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    background-color: #FEF2F2;
+    color: #B91C1C;
+    font-size: 0.9rem;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+    .users-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .users-list > div {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .users-management-header h2 {
+        font-size: 1.25rem;
+    }
+
+    .users-list > div {
+        grid-template-columns: 1fr;
+    }
+}

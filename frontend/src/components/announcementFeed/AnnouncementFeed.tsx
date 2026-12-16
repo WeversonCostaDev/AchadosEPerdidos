@@ -12,6 +12,8 @@ import AnnouncementCard, {
 
 import { getAnnouncements } from "../../services/announcementService";
 
+import Pagination from "../pagination/Pagination";
+
 import "./AnnouncementFeed.css";
 
 type FiltroAnuncio = "todos" | TipoAnuncio;
@@ -20,41 +22,54 @@ function AnnouncementFeed() {
     const [filtro, setFiltro] = useState<FiltroAnuncio>("todos");
     const [pesquisa, setPesquisa] = useState("");
     const [mostrarModal, setMostrarModal] = useState(false);
+
     const [anuncios, setAnuncios] = useState<IAnuncio[]>([]);
+    const [pagina, setPagina] = useState(1);
+    const [totalPaginas, setTotalPaginas] = useState(1);
+
     const [carregando, setCarregando] = useState(true);
-
-    async function carregarAnuncios() {
-        try {
-            setCarregando(true);
-
-            const dados = await getAnnouncements();
-
-            setAnuncios(dados);
-        } catch (error) {
-            const mensagem = error instanceof Error
-                ? error.message
-                : "Erro ao carregar anúncios.";
-
-            toast.error(mensagem);
-        } finally {
-            setCarregando(false);
-        }
-    }
+    const [atualizacao, setAtualizacao] = useState(0);
 
     useEffect(() => {
+        async function carregarAnuncios() {
+            try {
+                setCarregando(true);
+
+                const resultado = await getAnnouncements(pagina, 10, {
+                    tipo: filtro === "todos" ? undefined : filtro,
+                    busca: pesquisa || undefined,
+                });
+
+                setAnuncios(resultado.anuncios);
+                setTotalPaginas(resultado.paginacao.totalPaginas);
+
+            } catch (error) {
+                const mensagem = error instanceof Error
+                    ? error.message
+                    : "Erro ao carregar anúncios.";
+
+                toast.error(mensagem);
+            } finally {
+                setCarregando(false);
+            }
+        }
+
         carregarAnuncios();
-    }, []);
+    }, [pagina, filtro, pesquisa, atualizacao]);
 
-    const anunciosFiltrados = anuncios.filter((anuncio) => {
-        const correspondeTipo =
-            filtro === "todos" || anuncio.tipo === filtro;
+    function handleFiltroChange(novoFiltro: FiltroAnuncio) {
+        setFiltro(novoFiltro);
+        setPagina(1);
+    }
 
-        const correspondePesquisa =
-            anuncio.titulo.toLowerCase().includes(pesquisa.toLowerCase()) ||
-            anuncio.local.toLowerCase().includes(pesquisa.toLowerCase());
+    function handlePesquisaChange(novaPesquisa: string) {
+        setPesquisa(novaPesquisa);
+        setPagina(1);
+    }
 
-        return correspondeTipo && correspondePesquisa;
-    });
+    function handleAtualizarLista() {
+        setAtualizacao(valor => valor + 1);
+    }
 
     return (
         <>
@@ -81,28 +96,28 @@ function AnnouncementFeed() {
                         type="text"
                         placeholder="Pesquisar por objeto ou localização..."
                         value={pesquisa}
-                        onChange={(event) => setPesquisa(event.target.value)}
+                        onChange={(event) => handlePesquisaChange(event.target.value)}
                     />
                 </div>
 
                 <div className="announcement-feed-filters">
                     <button
                         className={filtro === "todos" ? "active" : ""}
-                        onClick={() => setFiltro("todos")}
+                        onClick={() => handleFiltroChange("todos")}
                     >
                         Todos
                     </button>
 
                     <button
                         className={filtro === "perdido" ? "active" : ""}
-                        onClick={() => setFiltro("perdido")}
+                        onClick={() => handleFiltroChange("perdido")}
                     >
                         Perdidos
                     </button>
 
                     <button
                         className={filtro === "encontrado" ? "active" : ""}
-                        onClick={() => setFiltro("encontrado")}
+                        onClick={() => handleFiltroChange("encontrado")}
                     >
                         Encontrados
                     </button>
@@ -113,8 +128,8 @@ function AnnouncementFeed() {
                         <p className="announcement-empty">
                             Carregando publicações...
                         </p>
-                    ) : anunciosFiltrados.length > 0 ? (
-                        anunciosFiltrados.map((anuncio) => (
+                    ) : anuncios.length > 0 ? (
+                        anuncios.map((anuncio) => (
                             <AnnouncementCard
                                 key={anuncio.id}
                                 anuncio={anuncio}
@@ -126,13 +141,21 @@ function AnnouncementFeed() {
                         </p>
                     )}
                 </div>
+
+                {!carregando && anuncios.length > 0 && (
+                    <Pagination
+                        paginaAtual={pagina}
+                        totalPaginas={totalPaginas}
+                        aoMudarPagina={setPagina}
+                    />
+                )}
             </section>
 
             {mostrarModal && (
                 <CreateAnnouncement
                     onClose={() => {
                         setMostrarModal(false);
-                        carregarAnuncios();
+                        handleAtualizarLista();
                     }}
                 />
             )}

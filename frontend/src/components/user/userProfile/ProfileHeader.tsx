@@ -1,8 +1,8 @@
 import { UserRound, Camera } from "lucide-react";
-import { updateUserAvatar } from "../../services/userService";
+import { updateUserAvatar } from "../../../services/userService";
 import "./ProfileHeader.css";
 import { useRef } from "react";
-import { useAuthenticatedUser } from "../../hooks/useAuthenticatedUser";
+import { useAuthenticatedUser } from "../../../hooks/useAuthenticatedUser";
 
 interface IProfileHeaderProps {
     name: string;

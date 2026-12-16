@@ -133,7 +133,9 @@
     flex-shrink: 0;
     color: #94A3B8;
 }
-
+.report-card {
+    cursor: pointer;
+}
 /* Responsividade */
 
 @media (max-width: 600px) {
