@@ -25,11 +25,13 @@ export interface IAnuncio {
 interface IAnnouncementCardProps {
     anuncio: IAnuncio;
     modo?: "feed" | "gerenciamento";
+    children?: React.ReactNode;
 }
 
 function AnnouncementCard({
     anuncio,
-    modo = "feed"
+    modo = "feed",
+    children
 }: IAnnouncementCardProps) {
     return (
         <article className={`announcement-card ${modo}`}>
@@ -66,6 +68,12 @@ function AnnouncementCard({
                     </span>
                 </div>
             </div>
+
+            {children && (
+                <div className="announcement-card-actions">
+                    {children}
+                </div>
+            )}
         </article>
     );
 }

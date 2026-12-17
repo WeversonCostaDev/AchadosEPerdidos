@@ -1,80 +1,154 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
 
-import "./CreateAnnouncement.css";
+import "./AnnouncementForm.css";
 
 import { ObjectAISuggestion } from "../object-ai/ObjectAISuggestion";
-import { createAnnouncement } from "../../services/announcementService";
 
-type TipoAnuncio = "perdido" | "encontrado";
+import type { IAnuncio } from "../announcementFeed/annoucementCard/AnnouncementCard";
+
+import {
+    createAnnouncement,
+    updateAnnouncement,
+    type IAnuncioAtualizacao,
+    type TipoAnuncio,
+} from "../../services/announcementService";
 
 interface IImagemSelecionada {
     arquivo: File;
     preview: string;
 }
 
-interface ICreateAnnouncementProps {
+interface IAnnouncementFormProps {
     onClose: () => void;
+    onSuccess: () => void;
+    anuncio?: IAnuncio;
 }
 
-function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
+function AnnouncementForm({
+    onClose,
+    onSuccess,
+    anuncio,
+}: IAnnouncementFormProps) {
     const [tipo, setTipo] = useState<TipoAnuncio>("perdido");
     const [titulo, setTitulo] = useState("");
     const [categoria, setCategoria] = useState("");
     const [descricao, setDescricao] = useState("");
     const [local, setLocal] = useState("");
     const [data, setData] = useState("");
+
+    const [imagensExistentes, setImagensExistentes] = useState<string[]>([]);
+    const [imagensRemover, setImagensRemover] = useState<string[]>([]);
     const [imagens, setImagens] = useState<IImagemSelecionada[]>([]);
+
     const [enviando, setEnviando] = useState(false);
+
+    const editando = Boolean(anuncio);
+    const totalImagens = imagensExistentes.length + imagens.length;
+
+    useEffect(() => {
+
+        if (!anuncio) {
+            setTipo("perdido");
+            setTitulo("");
+            setCategoria("");
+            setDescricao("");
+            setLocal("");
+            setData("");
+            setImagensExistentes([]);
+            setImagensRemover([]);
+            setImagens([]);
+            return;
+        }
+
+        setTipo(anuncio.tipo);
+        setTitulo(anuncio.titulo);
+        setCategoria(anuncio.categoria);
+        setDescricao(anuncio.descricao);
+        setLocal(anuncio.local);
+        setData(anuncio.data.slice(0, 10));
+        setImagensExistentes(anuncio.imagens);
+        setImagensRemover([]);
+        setImagens([]);
+    }, [anuncio]);
 
     function selecionarImagens(event: ChangeEvent<HTMLInputElement>) {
         const arquivosSelecionados = Array.from(event.target.files ?? []);
-        const imagensDisponiveis = 3 - imagens.length;
+        const imagensDisponiveis = 3 - totalImagens;
 
-        if (arquivosSelecionados.length > imagensDisponiveis) {
-            toast.error("Você pode selecionar no máximo 3 imagens.");
+        const arquivosValidos = arquivosSelecionados.filter((arquivo) => {
+            if (!["image/jpeg", "image/png", "image/webp"].includes(arquivo.type)) {
+                toast.error(`${arquivo.name} não é uma imagem JPG, PNG ou WEBP.`);
+                return false;
+            }
+
+            if (arquivo.size > 5 * 1024 * 1024) {
+                toast.error(`${arquivo.name} ultrapassa o limite de 5 MB.`);
+                return false;
+            }
+
+            return true;
+        });
+
+        if (arquivosValidos.length > imagensDisponiveis) {
+            toast.error("Cada anúncio pode ter no máximo 3 imagens.");
         }
 
-        const arquivosValidos = arquivosSelecionados
+        const novasImagens = arquivosValidos
             .slice(0, imagensDisponiveis)
-            .filter((arquivo) => {
-                if (!arquivo.type.startsWith("image/")) {
-                    toast.error(`${arquivo.name} não é uma imagem válida.`);
-                    return false;
-                }
+            .map((arquivo) => ({
+                arquivo,
+                preview: URL.createObjectURL(arquivo),
+            }));
 
-                if (arquivo.size > 5 * 1024 * 1024) {
-                    toast.error(`${arquivo.name} ultrapassa o limite de 5 MB.`);
-                    return false;
-                }
-
-                return true;
-            });
-
-        const novasImagens = arquivosValidos.map((arquivo) => ({
-            arquivo,
-            preview: URL.createObjectURL(arquivo),
-        }));
-
-        setImagens((imagensAtuais) => [...imagensAtuais, ...novasImagens]);
+        setImagens((imagensAtuais) => [
+            ...imagensAtuais,
+            ...novasImagens,
+        ]);
 
         event.target.value = "";
     }
 
-    function removerImagem(indice: number) {
+    function removerImagemExistente(url: string) {
+        setImagensExistentes((imagensAtuais) =>
+            imagensAtuais.filter((imagem) => imagem !== url)
+        );
+
+        setImagensRemover((imagensAtuais) => [
+            ...imagensAtuais,
+            url,
+        ]);
+    }
+
+    function removerImagemNova(indice: number) {
         setImagens((imagensAtuais) => {
             const imagemRemovida = imagensAtuais[indice];
 
-            URL.revokeObjectURL(imagemRemovida.preview);
+            if (imagemRemovida) {
+                URL.revokeObjectURL(imagemRemovida.preview);
+            }
 
             return imagensAtuais.filter((_, index) => index !== indice);
         });
     }
 
-    async function publicarAnuncio(event: SubmitEvent<HTMLFormElement>) {
+    function liberarPreviews() {
+        imagens.forEach((imagem) => {
+            URL.revokeObjectURL(imagem.preview);
+        });
+    }
+
+    function fecharModal() {
+        if (enviando) return;
+
+        liberarPreviews();
+        onClose();
+    }
+
+    async function enviarAnuncio(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (enviando) return;
@@ -82,7 +156,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
         setEnviando(true);
 
         try {
-            await createAnnouncement({
+            const dados: IAnuncioAtualizacao = {
                 tipo,
                 titulo,
                 categoria,
@@ -90,26 +164,41 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                 local,
                 data,
                 imagens: imagens.map((imagem) => imagem.arquivo),
-            });
+                imagensRemover,
+            };
 
-            toast.success("Anúncio publicado com sucesso!");
-            fecharModal();
+            if (anuncio) {
+                await updateAnnouncement(anuncio.id, dados);
+
+                toast.success("Anúncio atualizado com sucesso!");
+            } else {
+                await createAnnouncement({
+                    tipo,
+                    titulo,
+                    categoria,
+                    descricao,
+                    local,
+                    data,
+                    imagens: dados.imagens,
+                });
+
+                toast.success("Anúncio publicado com sucesso!");
+            }
+
+            liberarPreviews();
+            onSuccess();
+            onClose();
         } catch (error) {
             toast.error(
                 error instanceof Error
                     ? error.message
-                    : "Erro ao publicar anúncio."
+                    : editando
+                        ? "Erro ao atualizar anúncio."
+                        : "Erro ao publicar anúncio."
             );
         } finally {
             setEnviando(false);
         }
-    }
-
-    function fecharModal() {
-        if (enviando) return;
-
-        imagens.forEach((imagem) => URL.revokeObjectURL(imagem.preview));
-        onClose();
     }
 
     return (
@@ -125,10 +214,12 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                 className="create-announcement-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="create-announcement-title"
+                aria-labelledby="announcement-form-title"
             >
                 <header className="create-announcement-modal-header">
-                    <h2 id="create-announcement-title">Criar publicação</h2>
+                    <h2 id="announcement-form-title">
+                        {editando ? "Editar publicação" : "Criar publicação"}
+                    </h2>
 
                     <button
                         type="button"
@@ -142,7 +233,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                 <form
                     className="create-announcement-form"
-                    onSubmit={publicarAnuncio}
+                    onSubmit={enviarAnuncio}
                 >
                     <div className="form-group">
                         <label>Tipo de publicação</label>
@@ -168,6 +259,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                     <div className="form-group">
                         <label htmlFor="titulo">Nome do objeto</label>
+
                         <input
                             id="titulo"
                             type="text"
@@ -181,6 +273,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                     <div className="form-group">
                         <label htmlFor="categoria">Categoria</label>
+
                         <select
                             id="categoria"
                             value={categoria}
@@ -199,6 +292,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                     <div className="form-group">
                         <label htmlFor="descricao">Descrição</label>
+
                         <textarea
                             id="descricao"
                             placeholder="Descreva as características do objeto e outras informações importantes..."
@@ -213,6 +307,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                     <div className="form-row">
                         <div className="form-group">
                             <label htmlFor="local">Local da ocorrência</label>
+
                             <input
                                 id="local"
                                 type="text"
@@ -226,6 +321,7 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                         <div className="form-group">
                             <label htmlFor="data">Data da ocorrência</label>
+
                             <input
                                 id="data"
                                 type="date"
@@ -239,41 +335,59 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
 
                     <div className="form-group">
                         <label>Fotos do objeto</label>
+
                         <p className="image-upload-description">
                             Adicione até 3 imagens. Cada imagem pode ter no máximo 5 MB.
                         </p>
 
                         <label
                             htmlFor="imagens"
-                            className={`image-upload-area ${imagens.length >= 3 ? "disabled" : ""}`}
+                            className={`image-upload-area ${totalImagens >= 3 ? "disabled" : ""}`}
                         >
                             <ImagePlus size={28} />
                             <span>Selecionar imagens</span>
-                            <small>{imagens.length}/3 imagens selecionadas</small>
+                            <small>{totalImagens}/3 imagens selecionadas</small>
                         </label>
 
                         <input
                             id="imagens"
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             multiple
                             onChange={selecionarImagens}
-                            disabled={imagens.length >= 3}
+                            disabled={totalImagens >= 3}
                             hidden
                         />
 
-                        {imagens.length > 0 && (
+                        {(imagensExistentes.length > 0 || imagens.length > 0) && (
                             <div className="selected-images">
-                                {imagens.map((imagem, index) => (
-                                    <div className="selected-image" key={imagem.preview}>
+                                {imagensExistentes.map((imagem, index) => (
+                                    <div className="selected-image" key={imagem}>
                                         <img
-                                            src={imagem.preview}
-                                            alt={`Prévia da imagem ${index + 1}`}
+                                            src={imagem}
+                                            alt={`Imagem existente ${index + 1}`}
                                         />
 
                                         <button
                                             type="button"
-                                            onClick={() => removerImagem(index)}
+                                            onClick={() => removerImagemExistente(imagem)}
+                                            aria-label="Remover imagem"
+                                        >
+                                            <X size={16} />
+                                        </button>
+                                    </div>
+                                ))}
+
+                                {imagens.map((imagem, index) => (
+                                    <div className="selected-image" key={imagem.preview}>
+                                        <img
+                                            src={imagem.preview}
+                                            alt={`Prévia da nova imagem ${index + 1}`}
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() => removerImagemNova(index)}
                                             aria-label="Remover imagem"
                                         >
                                             <X size={16} />
@@ -312,7 +426,9 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
                             className="publish-announcement-button"
                             disabled={enviando}
                         >
-                            {enviando ? "Publicando..." : "Publicar anúncio"}
+                            {enviando
+                                ? editando ? "Salvando..." : "Publicando..."
+                                : editando ? "Salvar alterações" : "Publicar anúncio"}
                         </button>
                     </footer>
                 </form>
@@ -321,4 +437,4 @@ function CreateAnnouncement({ onClose }: ICreateAnnouncementProps) {
     );
 }
 
-export default CreateAnnouncement;
+export default AnnouncementForm;

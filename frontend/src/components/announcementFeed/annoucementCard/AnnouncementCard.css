@@ -84,3 +84,40 @@
         height: 220px;
     }
 }
+
+
+/* Ações opcionais do card */
+.announcement-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 16px 16px;
+    margin-top: 4px;
+}
+
+/* Modo de gerenciamento */
+.announcement-card.gerenciamento .announcement-card-actions {
+    border-top: 1px solid var(--color-border);
+    padding-top: 14px;
+    margin-top: 0;
+}
+
+/* Evita que o hover das ações fique estranho */
+.announcement-card-actions button {
+    transform: none;
+}
+
+.announcement-card-actions button:hover {
+    transform: none;
+}
+
+@media (max-width: 600px) {
+    .announcement-card-actions {
+        flex-wrap: wrap;
+    }
+
+    .announcement-card-actions button {
+        flex: 1;
+    }
+}

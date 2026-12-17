@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import { Search, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 
-import CreateAnnouncement from "../createAnnouncement/CreateAnnouncement";
-
 import AnnouncementCard, {
     type IAnuncio,
     type TipoAnuncio
@@ -15,6 +13,7 @@ import { getAnnouncements } from "../../services/announcementService";
 import Pagination from "../pagination/Pagination";
 
 import "./AnnouncementFeed.css";
+import AnnouncementForm from "../AnnouncementForm/AnnouncementForm";
 
 type FiltroAnuncio = "todos" | TipoAnuncio;
 
@@ -152,11 +151,9 @@ function AnnouncementFeed() {
             </section>
 
             {mostrarModal && (
-                <CreateAnnouncement
-                    onClose={() => {
-                        setMostrarModal(false);
-                        handleAtualizarLista();
-                    }}
+                <AnnouncementForm
+                    onClose={() => setMostrarModal(false)}
+                    onSuccess={handleAtualizarLista}
                 />
             )}
         </>

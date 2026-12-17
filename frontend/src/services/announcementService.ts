@@ -5,6 +5,17 @@ import type { IAnuncio } from "../components/announcementFeed/annoucementCard/An
 export type TipoAnuncio = "perdido" | "encontrado";
 export type StatusAnuncio = "ativo" | "resolvido";
 
+export interface IAnuncioAtualizacao {
+    titulo: string;
+    categoria: string;
+    descricao: string;
+    tipo: TipoAnuncio;
+    local: string;
+    data: string;
+    imagens: File[];
+    imagensRemover: string[];
+}
+
 export interface IAnuncioCriacao {
     titulo: string;
     categoria: string;
@@ -146,6 +157,82 @@ export async function createAnnouncement(
 
     if (!response.ok) {
         throw new Error(result.mensagem || "Erro ao publicar anúncio.");
+    }
+
+    return {
+        message: result.mensagem,
+        data: null,
+    };
+}
+
+export async function deleteAnnouncement(
+    id: number
+): Promise<IServiceResponse<null>> {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Você precisa estar autenticado.");
+    }
+
+    const response = await fetch(`/api/anuncios/${id}`, {
+        method: "DELETE",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensagem || "Erro ao excluir anúncio.");
+    }
+
+    return {
+        message: result.mensagem,
+        data: null,
+    };
+}
+
+export async function updateAnnouncement(
+    id: number,
+    anuncio: IAnuncioAtualizacao
+): Promise<IServiceResponse<null>> {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+        throw new Error("Você precisa estar autenticado para editar um anúncio.");
+    }
+
+    const formData = new FormData();
+
+    formData.append("titulo", anuncio.titulo);
+    formData.append("categoria", anuncio.categoria);
+    formData.append("descricao", anuncio.descricao);
+    formData.append("tipo", anuncio.tipo);
+    formData.append("local", anuncio.local);
+    formData.append("data", anuncio.data);
+
+    anuncio.imagens.forEach((imagem) => {
+        formData.append("imagens", imagem);
+    });
+
+    formData.append(
+        "imagensRemover",
+        JSON.stringify(anuncio.imagensRemover)
+    );
+
+    const response = await fetch(`/api/anuncios/${id}`, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensagem || "Erro ao atualizar anúncio.");
     }
 
     return {
